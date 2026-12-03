@@ -162,7 +162,15 @@ export interface Part {
   notes: string;
   hidden?: boolean;
   sourceMeshId?: string;    // Verweis auf Originalgeometrie
-  isMeshOnly?: boolean;     // importiertes Netz, noch nicht als fertigungsfähiges Bauteil definiert
+  isMeshOnly?: boolean;     // (alt) importiertes Netz ohne Bauteildefinition
+  /** Konturplatte: Außenkontur in lokalen XY-Koordinaten (mm), gegen den Uhrzeigersinn */
+  outline?: [number, number][];
+  /** Innenkonturen (Ausschnitte) der Konturplatte */
+  holes?: [number, number][][];
+  /** 3D-Freiform: Verweis auf Originalnetz (Weltkoordinaten in project.original.meshes) */
+  freeformMeshId?: string;
+  /** Tatsächliches Volumen (mm³) bei Kontur/Freiform */
+  volume?: number;
   meshVerified?: boolean;
 }
 

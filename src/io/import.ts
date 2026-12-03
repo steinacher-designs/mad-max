@@ -5,7 +5,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import DxfParser from 'dxf-parser';
 import type { ImportedMesh, Part, PartKind, Project, Vec3 } from '../core/types';
 import { makePart, singleLayer } from '../core/project';
-import { uid } from '../core/geom';
+import { uid, worldToLocal } from '../core/geom';
+import { computeOBB, detectPrism, isFullRect, meshVolume } from '../core/freeform';
 import { b64FromBuffer } from './files';
 
 export const IMPORT_FORMATS = [
@@ -149,51 +150,46 @@ export function splitConnected(m: ImportedMesh): ImportedMesh[] {
   return [...groups.values()].map(tris => ({ id: uid('mesh'), name: `${m.name} ${++i}`, layer: m.layer, color: m.color, positions: tris.flatMap(t => p.slice(t * 9, t * 9 + 9)) }));
 }
 
-function meshVolume(p: number[]): number {
-  let v = 0;
-  for (let i = 0; i < p.length; i += 9) {
-    const a = new THREE.Vector3(p[i], p[i + 1], p[i + 2]), b = new THREE.Vector3(p[i + 3], p[i + 4], p[i + 5]), c = new THREE.Vector3(p[i + 6], p[i + 7], p[i + 8]);
-    v += a.dot(b.clone().cross(c)) / 6;
-  }
-  return Math.abs(v);
-}
-
-/** Bauteilerkennung: achsparallele Quader → Plattenbauteil mit unsicherer Typzuordnung. */
+/** Bauteilerkennung mit orientiertem Hüllquader: Quader → Platte, Prisma → Konturplatte, sonst 3D-Freiform. */
 export function recognize(meshes: ImportedMesh[], all: { min: number[]; max: number[] }): Part[] {
   const parts: Part[] = [];
   let pos = 0;
   for (const m of meshes) {
-    const p = m.positions;
-    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-    for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[i + k]); max[k] = Math.max(max[k], p[i + k]); }
-    const d = [0, 1, 2].map(k => max[k] - min[k]);
-    const boxVol = d[0] * d[1] * d[2];
-    const vol = meshVolume(p);
-    const isBox = boxVol > 0 && Math.abs(vol - boxVol) / boxVol < 0.02;
-    const order = [0, 1, 2].sort((a, b) => d[b] - d[a]);
-    const [li, wi, ti] = order;
-    const T = d[ti];
-    if (!isBox) {
-      const part = makePart(++pos, { name: m.name, group: m.layer ?? 'Import', kind: T < 6 ? 'Metallteil' : 'Unbekannt', L: d[li], W: d[wi], T, origin: min as Vec3, x: unit(li), y: unit(wi) });
-      part.isMeshOnly = true; part.kindConfirmed = false; part.sourceMeshId = m.id; part.status = 'Nicht definiert';
-      part.notes = `Netzgeometrie (Volumen ${(vol / 1e3).toFixed(0)} cm³ ≠ Hüllquader) – nicht als fertigungsfähig übernommen.`;
-      parts.push(part); continue;
+    if (m.positions.length < 9) continue;
+    const obb = computeOBB(m.positions);
+    const local: number[] = [];
+    for (let i = 0; i < m.positions.length; i += 3) local.push(...worldToLocal(obb.frame, [m.positions[i], m.positions[i + 1], m.positions[i + 2]]));
+    const vol = meshVolume(m.positions);
+    const boxVol = obb.L * obb.W * obb.T;
+    const L = round(obb.L), W = round(obb.W), T = round(obb.T);
+    const { min, max } = worldBox(m.positions);
+    const ti = dominant(obb.frame.z), li = dominant(obb.frame.x);
+    const base = { name: m.name, group: m.layer ?? 'Import', L, W, T, origin: obb.frame.origin, x: obb.frame.x, y: obb.frame.y, layers: [] as Part['layers'], grain: 'length' as const };
+    const finish = (part: Part, notes: string) => { part.frame.z = obb.frame.z; part.kindConfirmed = false; part.sourceMeshId = m.id; part.status = 'Nicht definiert'; part.notes = notes; parts.push(part); };
+    if (boxVol > 0 && Math.abs(vol - boxVol) / boxVol < 0.02) {
+      const part = makePart(++pos, { ...base, kind: classify(ti, li, min, max, all, T) });
+      part.meshVerified = true;
+      finish(part, 'Aus Import erkannt (Quader) – Typ bitte bestätigen.');
+      continue;
     }
-    const x = unit(li), y = unit(wi);
-    const z = cross3(x, y);
-    const origin = min.slice() as Vec3;
-    for (let k = 0; k < 3; k++) if (x[k] < 0 || y[k] < 0 || z[k] < 0) origin[k] = max[k];
-    const kind = classify(ti, li, min, max, all, T);
-    const part = makePart(++pos, { name: m.name, group: m.layer ?? 'Import', kind, L: round(d[li]), W: round(d[wi]), T: round(T), origin, x, y, layers: [], grain: T > 40 ? 'length' : 'length' });
-    part.kindConfirmed = false; part.sourceMeshId = m.id; part.meshVerified = true; part.status = 'Nicht definiert';
-    part.notes = 'Aus Import erkannt (Quader) – Typ bitte bestätigen.';
-    parts.push(part);
+    const prism = T <= 80 ? detectPrism(local, obb.T, Math.max(0.05, obb.T * 0.002)) : null;
+    if (prism && !isFullRect(prism.outline, obb.L, obb.W)) {
+      const part = makePart(++pos, { ...base, kind: T <= 10 ? 'Rückwand' : 'Platte' });
+      part.outline = prism.outline.map(([x, y]) => [round(x), round(y)] as [number, number]);
+      part.holes = prism.holes.map(h => h.map(([x, y]) => [round(x), round(y)] as [number, number]));
+      part.volume = vol; part.meshVerified = true;
+      finish(part, `Konturplatte (Freiform-Umriss, ${part.outline.length} Punkte${part.holes.length ? `, ${part.holes.length} Ausschnitt(e)` : ''}) – Konturfräsung im CNC-Export.`);
+      continue;
+    }
+    const part = makePart(++pos, { ...base, kind: 'Massivholzteil' });
+    part.freeformMeshId = m.id; part.volume = vol;
+    finish(part, `3D-Freiform (Volumen ${(vol / 1e3).toFixed(0)} cm³). Rohling = Hüllquader ${L} × ${W} × ${T} mm. Formgebung nicht im CNC-Export (3D-Fräsen).`);
   }
   return parts;
 }
 const round = (v: number) => Math.round(v * 100) / 100;
-const unit = (i: number): Vec3 => { const v: Vec3 = [0, 0, 0]; v[i] = 1; return v; };
-const cross3 = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const dominant = (v: Vec3) => { const a = v.map(Math.abs); return a.indexOf(Math.max(...a)); };
+function worldBox(p: number[]) { const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity]; for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[i + k]); max[k] = Math.max(max[k], p[i + k]); } return { min, max }; }
 
 function classify(ti: number, li: number, min: number[], max: number[], all: { min: number[]; max: number[] }, T: number): PartKind {
   if (T > 40) return 'Massivholzteil';
@@ -234,8 +230,8 @@ export async function importFile(file: { name: string; arrayBuffer(): Promise<Ar
   const all = { min: [Infinity, Infinity, Infinity], max: [-Infinity, -Infinity, -Infinity] };
   for (const m of meshes) for (let i = 0; i < m.positions.length; i += 3) for (let k = 0; k < 3; k++) { all.min[k] = Math.min(all.min[k], m.positions[i + k]); all.max[k] = Math.max(all.max[k], m.positions[i + k]); }
   const parts = opt.recognize ? recognize(meshes, all) : [];
-  const boxes = parts.filter(p => !p.isMeshOnly).length;
-  if (opt.recognize) log.push(`${boxes} Quader als Plattenbauteile erkannt (unbestätigt), ${parts.length - boxes} Netze ohne Fertigungsgeometrie.`);
+  const boxes = parts.filter(p => !p.outline && !p.freeformMeshId).length, contours = parts.filter(p => p.outline).length, free = parts.filter(p => p.freeformMeshId).length;
+  if (opt.recognize) log.push(`${boxes} Platten, ${contours} Konturplatten, ${free} 3D-Freiformen erkannt (unbestätigt – bitte Material zuweisen).`);
   return { meshes, parts, log, original: { fileName: file.name, format: ext.toUpperCase(), dataBase64: b64FromBuffer(buf), importedAt: new Date().toISOString(), meshes } };
 }
 
