@@ -66,8 +66,11 @@ export function partDrawing(prj: Project, p: Part, paper: Paper = 'A3', scaleIn:
   // Draufsicht Seite 1: lokale X nach rechts, lokale Y nach oben (Papier: y nach unten)
   const top = { x: x0, y: y0 + T + 14 };
   pen.text(top.x, top.y - T - 10, 'Seite 1 (Draufsicht) – Bohrungen Seite 2 gestrichelt', 2.5, { bold: true });
-  pen.rect(top.x, top.y, L, B);
   const mapTop = (x: number, y: number) => [top.x + x * k, top.y + B - y * k];
+  if (p.outline?.length) {
+    pen.rect(top.x, top.y, L, B, 0.13, true, 'ROHTEIL');
+    for (const poly of [p.outline, ...(p.holes ?? [])]) for (let i = 0; i < poly.length; i++) { const [ax, ay] = mapTop(...poly[i]); const [bx, by] = mapTop(...poly[(i + 1) % poly.length]); pen.line(ax, ay, bx, by, 0.4, false, 'KONTUR'); }
+  } else pen.rect(top.x, top.y, L, B);
   // Kantenansicht vorne (Y=0) unter der Draufsicht
   const fv = { x: top.x, y: top.y + B + 6 };
   pen.rect(fv.x, fv.y, L, T, 0.3);

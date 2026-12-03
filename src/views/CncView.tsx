@@ -57,7 +57,7 @@ function SetupView({ prog, su }: { prog: CamProgram; su: CamSetup }) {
   const [hl, setHl] = useState<number | null>(null);
   return <div style={{ marginBottom: 18 }}>
     <h3>{su.name}</h3>
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(360px, 1.2fr) 1fr', gap: 16, alignItems: 'start' }}>
+    <div className="setupgrid" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(0, 1fr)', gap: 16, alignItems: 'start' }}>
       <div style={{ background: '#fff', border: '1px solid var(--line)', padding: 10 }}>
         <svg viewBox={`${-fs * 3} ${-fs * 3} ${L + fs * 6} ${W + fs * 6}`} style={{ width: '100%' }}>
           <g transform={`translate(0 ${W}) scale(1 -1)`}>
@@ -68,6 +68,7 @@ function SetupView({ prog, su }: { prog: CamProgram; su: CamSetup }) {
               if (o.type === 'Bohren vertikal') return <circle key={o.n} cx={o.x} cy={o.y} r={Math.max(o.diameter / 2, fs / 5)} fill={o.through ? 'none' : c} stroke={c} strokeWidth={fs / 8} />;
               if (o.type === 'Bohren horizontal') return <g key={o.n}><line x1={o.x} y1={o.y} x2={o.x + o.dir[0] * o.depth} y2={o.y + o.dir[1] * o.depth} stroke={c} strokeWidth={Math.max(o.diameter, fs / 4)} opacity={0.7} /></g>;
               if (o.type === 'Nut') { const horiz = Math.abs((o.x2 ?? o.x) - o.x) > Math.abs((o.y2 ?? o.y) - o.y); return <rect key={o.n} x={horiz ? Math.min(o.x, o.x2!) : o.x - o.width! / 2} y={horiz ? o.y - o.width! / 2 : Math.min(o.y, o.y2!)} width={horiz ? Math.abs(o.x2! - o.x) : o.width!} height={horiz ? o.width! : Math.abs(o.y2! - o.y)} fill={c} opacity={0.5} />; }
+              if (o.type === 'Kontur' && o.path) return <polygon key={o.n} points={o.path.map(q => q.join(',')).join(' ')} fill="none" stroke={c} strokeWidth={fs / 6} strokeDasharray={o.purpose.startsWith('Innen') ? `${fs / 2} ${fs / 4}` : undefined} />;
               return <rect key={o.n} x={o.x - (o.length ?? 10) / 2} y={o.y - (o.width ?? 4) / 2} width={o.length ?? 10} height={o.width ?? 4} fill={c} opacity={0.6} />;
             })}
           </g>
@@ -81,7 +82,7 @@ function SetupView({ prog, su }: { prog: CamProgram; su: CamSetup }) {
         <table className="grid"><thead><tr><th>Nr</th><th>Bearbeitung</th><th className="n">X</th><th className="n">Y</th><th className="n">Z</th><th className="n">Ø/B</th><th className="n">Tiefe</th><th>Werkzeug</th></tr></thead>
           <tbody>{su.ops.map(o => <tr key={o.n} onMouseEnter={() => setHl(o.n)} onMouseLeave={() => setHl(null)}>
             <td>{o.n}</td><td>{o.type}<div className="hint">{o.purpose}{o.type === 'Bohren horizontal' ? ` · Richtung ${o.dir.join('/')}` : ''}</div></td>
-            <td className="n">{f1(o.x)}</td><td className="n">{f1(o.y)}</td><td className="n">{f1(o.z)}</td><td className="n">{f1(o.width ?? o.diameter)}</td><td className="n">{o.through ? 'durch' : f1(o.depth)}</td>
+            <td className="n">{f1(o.x)}</td><td className="n">{f1(o.y)}</td><td className="n">{f1(o.z)}</td><td className="n">{o.type === 'Kontur' ? `${f1(o.length ?? 0)} lfd.` : f1(o.width ?? o.diameter)}</td><td className="n">{o.through ? 'durch' : f1(o.depth)}</td>
             <td>{o.tool.no ? <span className="pill ok">T{o.tool.no}</span> : <span className="pill err" title={o.tool.hint}>fehlt</span>}</td></tr>)}</tbody></table>
       </div>
     </div>

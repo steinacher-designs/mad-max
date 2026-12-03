@@ -66,7 +66,7 @@ export function CutView() {
       <h3>{r.material?.name ?? r.materialId} · {r.thickness} mm — {r.result.sheetCount} Platte(n) · Ausnutzung {pct(r.result.utilization)} · Verschnitt {f2(r.result.wasteM2)} m² · {r.result.method}</h3>
       {r.result.unplaced.length > 0 && <div className="pill err" style={{ marginBottom: 8 }}>Nicht platzierbar (zu groß oder Platten fehlen): Pos. {r.result.unplaced.map(u => u.label).join(', ')}</div>}
       <div className="legend"><span><i className="swatch" style={{ background: '#f2efe8', border: '1px solid #111' }} />Bauteil (Rohmaß)</span><span><i className="swatch" style={{ background: '#b5562b' }} />Schnitt mit Reihenfolge</span><span><i className="swatch" style={{ background: '#cfe5d7', borderStyle: 'dashed' }} />verwertbarer Rest ≥ {prj.cutSettings.minRemnant} mm</span><span>→ Faserrichtung</span><span className="hint">Teile per Ziehen verschieben – Überlappungen werden verhindert.</span></div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(520px, 1fr))', gap: 14 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(520px, 100%), 1fr))', gap: 14 }}>
         {r.result.sheets.map(sh => <SheetView key={sh.index} sh={sh} matKey={`${r.materialId}|${sh.index}`} onMove={(k, pl) => setManual(m => ({ ...m, [k]: pl }))} kerf={prj.cutSettings.kerf} trim={prj.cutSettings.trim} />)}
       </div>
     </div>)}

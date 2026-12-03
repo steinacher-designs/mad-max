@@ -94,6 +94,14 @@ function PartProps({ p }: { p: Part }) {
       </table>
       <div className="hint" style={{ marginTop: 6 }}>Bearbeitung = Fertig − Kantenstärken · Zuschnitt = Bearbeitung + Kantenzugaben · Roh = Zuschnitt + 2 × Rohzugabe ({p.rawAllowance} mm)</div>
     </div>
+    {(p.outline || p.freeformMeshId) && <div className="sec"><h4>{p.outline ? 'Konturplatte' : '3D-Freiform'}</h4>
+      <div className="kv">
+        {p.outline && <><label>Konturpunkte</label><span className="ro">{p.outline.length}{p.holes?.length ? ` · ${p.holes.length} Ausschnitt(e)` : ''}</span></>}
+        <label>Volumen</label><span className="ro">{p.volume ? f2(p.volume / 1e6) + ' dm³' : '—'}</span>
+        <label>Rohling</label><span className="ro">{f1(p.length)} × {f1(p.width)} × {f1(p.thickness)} mm (Hüllquader)</span>
+      </div>
+      <p className="hint">{p.outline ? 'Die Kontur wird im CNC-Export als Außen-/Innenkontur gefräst. Zuschnitt und Nesting rechnen mit dem Hüllrechteck.' : 'Freiform aus dem Import, Form unverändert. Für Zuschnitt und Material zählt der Rohling. 3D-Fräsbahnen erzeugt madmax nicht.'}</p>
+    </div>}
     <div className="sec"><h4>Kennwerte</h4>
       <div className="kv">
         <label>Gewicht</label><span className="ro">{f2(partWeightKg(p, mats))} kg / Stk.</span>

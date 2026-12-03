@@ -53,7 +53,7 @@ export function ProjectView() {
       </div>)}
     </div>
 
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 24 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: 24 }}>
       <div>
         <h3>Projektinformationen</h3>
         <div className="card"><div className="kv">
@@ -95,7 +95,7 @@ export function ProjectView() {
     </div>
 
     <h3>Unterstützte Formate & Postprozessoren</h3>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 24 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: 24 }}>
       <div className="issues">{IMPORT_FORMATS.map(f => <div key={f.name} className="issue" style={{ cursor: 'default' }}><span className="cat">{f.name}</span><span className={'pill ' + (f.status === 'ok' ? 'ok' : f.status === 'teilweise' ? 'warn' : 'err')}>{f.status === 'ok' ? 'Import' : f.status}</span></div>)}</div>
       <div className="issues">{POSTPROCESSORS.map(p => <div key={p.id} className="issue" style={{ cursor: 'default' }}><span className="cat">{p.name}</span><span className={'pill ' + (p.available ? 'ok' : 'err')}>{p.available ? 'verfügbar' : 'nicht implementiert'}</span><span className="hint" style={{ flex: 1 }}>{p.note}</span></div>)}</div>
     </div>

@@ -95,7 +95,7 @@ export default function App() {
       <input className="prjname" value={prj.name} disabled={s.workshop || prj.locked} onChange={e => useStore.setState({ project: { ...prj, name: e.target.value }, dirty: true })} />
       {s.dirty && <span className="hint" title="Automatisch lokal gesichert">● ungespeichert · Autosicherung aktiv</span>}
       <span className="sp" />
-      <div className="menu"><button className="btn ghost" onClick={e => { e.stopPropagation(); setMenu(menu === 'datei' ? '' : 'datei'); }}><Icon n="folder" />Projekt</button>
+      <div className="menu"><button className="btn ghost" onClick={e => { e.stopPropagation(); setMenu(menu === 'datei' ? '' : 'datei'); }}><Icon n="folder" /><span className="lbl">Projekt</span></button>
         {menu === 'datei' && <div className="dd" onClick={e => e.stopPropagation()}>
           <button onClick={() => { setMenu(''); open(); }}>Projekt öffnen (.madmax)</button>
           <button onClick={() => { setMenu(''); saveAs(); }}>Speichern unter … <span className="hint" style={{ marginLeft: 'auto' }}>Strg+S</span></button>
@@ -110,8 +110,8 @@ export default function App() {
       <button className="btn ghost" title="Speichern (Strg+S)" onClick={saveAs}><Icon n="save" /></button>
       <button className="btn ghost" title="Rückgängig (Strg+Z)" disabled={!s.past.length} onClick={s.undo}><Icon n="undo" /></button>
       <button className="btn ghost" title="Wiederherstellen (Strg+Y)" disabled={!s.future.length} onClick={s.redo}><Icon n="redo" /></button>
-      <button className="btn" disabled={s.workshop || prj.locked} onClick={doImport}><Icon n="import" />Import</button>
-      <div className="menu"><button className="btn" onClick={e => { e.stopPropagation(); setMenu(menu === 'export' ? '' : 'export'); }}><Icon n="export" />Export</button>
+      <button className="btn" disabled={s.workshop || prj.locked} onClick={doImport}><Icon n="import" /><span className="lbl">Import</span></button>
+      <div className="menu"><button className="btn" onClick={e => { e.stopPropagation(); setMenu(menu === 'export' ? '' : 'export'); }}><Icon n="export" /><span className="lbl">Export</span></button>
         {menu === 'export' && <div className="dd" onClick={e => e.stopPropagation()}>
           <button onClick={() => exp('projekt')}>Projektdatei (.madmax)</button>
           <button onClick={() => exp('xlsx')}>Excel-Zuschnittliste (.xlsx)</button>
@@ -121,7 +121,7 @@ export default function App() {
           <div className="hd">Weitere Exporte in den Bereichen Zuschnitt, CNC und Werkpläne</div>
         </div>}
       </div>
-      <button className={'btn' + (s.workshop ? ' on' : '')} style={{ marginLeft: 8 }} onClick={() => s.set({ workshop: !s.workshop, tool: 'auswahl' })} title="Reduzierte Oberfläche, Konstruktion schreibgeschützt"><Icon n="wrench" />{s.workshop ? 'Werkstattmodus' : 'Planungsmodus'}</button>
+      <button className={'btn' + (s.workshop ? ' on' : '')} style={{ marginLeft: 8 }} onClick={() => s.set({ workshop: !s.workshop, tool: 'auswahl' })} title="Reduzierte Oberfläche, Konstruktion schreibgeschützt"><Icon n="wrench" /><span className="lbl">{s.workshop ? 'Werkstattmodus' : 'Planungsmodus'}</span></button>
     </div>
     <div className="nav">
       {VIEWS.filter(v => !s.workshop || v !== 'Konstruktion').map(v => <button key={v} className={view === v ? 'active' : ''} onClick={() => s.set({ view: v, assemblyStep: null })}>{v}</button>)}

@@ -4,7 +4,7 @@ import { OrbitControls, Html, Edges, GizmoHelper, GizmoViewport } from '@react-t
 import * as THREE from 'three';
 import { useStore } from '../store';
 import type { Part, Operation, Face, EdgeKey, Project } from '../core/types';
-import { partAABB, unionAABB, localToWorld, faceNormal } from '../core/geom';
+import { partAABB, unionAABB, localToWorld, worldToLocal, faceNormal } from '../core/geom';
 import { explodeOffsets } from './explode';
 
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
@@ -126,24 +126,46 @@ function PartMesh({ part, offset, selected, colliding, color, texture }: { part:
     }
     s.select([part.id], e.shiftKey || e.ctrlKey || e.metaKey);
   };
+  const original = useStore(st => st.project.original);
+  const customGeo = useMemo(() => {
+    if (part.outline?.length) {
+      const shape = new THREE.Shape(part.outline.map(([x, y]) => new THREE.Vector2(x, y)));
+      for (const h of part.holes ?? []) shape.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
+      const g = new THREE.ExtrudeGeometry(shape, { depth: part.thickness, bevelEnabled: false, curveSegments: 1 });
+      const uv = g.getAttribute('uv'); const k = 1 / Math.max(part.length, part.width, 1);
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k);
+      return g;
+    }
+    if (part.freeformMeshId) {
+      const m = original?.meshes.find(mm => mm.id === part.freeformMeshId);
+      if (!m) return null;
+      const loc: number[] = [];
+      for (let i = 0; i < m.positions.length; i += 3) loc.push(...worldToLocal(part.frame, [m.positions[i], m.positions[i + 1], m.positions[i + 2]]));
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(loc, 3));
+      g.computeVertexNormals();
+      return g;
+    }
+    return null;
+  }, [part.outline, part.holes, part.freeformMeshId, part.frame, part.thickness, original]);
   const mode = s.renderMode;
   const opacity = s.opacity < 1 ? s.opacity : 1;
   const isMeshOnly = part.isMeshOnly;
   return (
     <group ref={groupRef} onClick={onClick} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; }} onPointerOut={() => (document.body.style.cursor = '')}>
-      <mesh position={[part.length / 2, part.width / 2, part.thickness / 2]} castShadow receiveShadow>
-        <boxGeometry args={[part.length, part.width, part.thickness]} />
+      <mesh position={customGeo ? [0, 0, 0] : [part.length / 2, part.width / 2, part.thickness / 2]} geometry={customGeo ?? undefined} castShadow receiveShadow>
+        {!customGeo && <boxGeometry args={[part.length, part.width, part.thickness]} />}
         {mode === 'draht'
           ? <meshBasicMaterial color={selected ? '#111' : '#777'} wireframe clippingPlanes={clip} />
           : <meshStandardMaterial
             color={selected ? '#f5c451' : colliding ? '#f87171' : isMeshOnly ? '#bdbdbd' : mode === 'material' ? '#ffffff' : color}
-            map={mode === 'material' && !selected && !colliding && !isMeshOnly ? texture : undefined}
+            map={mode === 'material' && !selected && !colliding && !isMeshOnly && !part.freeformMeshId ? texture : undefined}
             roughness={0.75} metalness={0}
             transparent={opacity < 1 || isMeshOnly} opacity={isMeshOnly ? Math.min(opacity, 0.6) : opacity}
             clippingPlanes={clip} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />}
         {(mode === 'kanten' || mode === 'material' || selected) && mode !== 'draht' && <Edges threshold={15} color={selected ? '#000' : '#2a2a2a'} lineWidth={selected ? 1.6 : 1} />}
       </mesh>
-      {mode !== 'draht' && <EdgeStrips part={part} />}
+      {mode !== 'draht' && !customGeo && <EdgeStrips part={part} />}
       {s.showOps && part.ops.map(op => <OpMesh key={op.id} part={part} op={op} />)}
       {(s.showLabels || s.explode > 0.05) && (
         <Html position={[part.length / 2, part.width / 2, part.thickness]} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>

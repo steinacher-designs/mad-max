@@ -23,7 +23,7 @@ export function AssemblyView() {
   const move = (i: number, d: number) => s.edit(x => { const o = [...order]; const j = i + d; if (j < 0 || j >= o.length) return; [o[i], o[j]] = [o[j], o[i]]; x.assemblyOrder = o; }, 'Montagereihenfolge geändert', false);
   const cur = step !== null ? byId.get(order[step]) : undefined;
   const joints = cur ? prj.joints.filter(j => (j.partA === cur.id || j.partB === cur.id) && order.indexOf(j.partA === cur.id ? j.partB : j.partA) < (step ?? 0)) : [];
-  return <div className="main" style={{ gridTemplateColumns: '300px 1fr 300px' }}>
+  return <div className="main montage" style={{ gridTemplateColumns: '300px 1fr 300px' }}>
     <div className="panel">
       <div className="sec">
         <h4>Montageablauf · Schritt {(step ?? -1) + 1} / {order.length}</h4>
