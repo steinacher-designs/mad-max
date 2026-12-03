@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/logo.svg" width="460" alt="madmax"></p>
+<p align="center"><img src="docs/logo-mark.png" width="110" alt="madmax"><br><b style="font-size:28px">madmax</b></p>
 
 <p align="center">
 <b>3D-Konstruktions- und Fertigungssoftware für Tischlereien</b><br>
