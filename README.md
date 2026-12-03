@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-<img alt="Version" src="https://img.shields.io/badge/version-0.1.0-111">
+<img alt="Version" src="https://img.shields.io/badge/version-0.2.0-111">
 <img alt="Status" src="https://img.shields.io/badge/status-in%20Entwicklung-b5562b">
-<img alt="Tests" src="https://img.shields.io/badge/tests-41%20bestanden-2f7d4f">
+<img alt="Tests" src="https://img.shields.io/badge/tests-44%20bestanden-2f7d4f">
 <img alt="Plattform" src="https://img.shields.io/badge/Windows%2010%2F11-Desktop-555">
 <img alt="Offline" src="https://img.shields.io/badge/offline-ja-555">
 </p>
@@ -70,6 +70,10 @@
 Sideboard Eiche furniert, 1200 × 450 × 800 mm: furnierte Spanplatten mit Massivholzanleimern, Fachboden auf Lochreihe, Rückwand in Nut, drei Laden mit Multiplex-Zargen, Drehtür mit Topfscharnieren, Holzdübel, Lamellos, Griffbohrungen und Kabeldurchlass. 30 Bauteile, 40 Verbindungen, 219 Bearbeitungen, 0 Prüfungsfehler.
 
 Erzeugte Beispieldateien liegen in [`examples/`](examples): Projektdatei, Excel-Zuschnittliste, Zuschnittpläne (PDF/SVG/DXF), Zeichnungen, QR-Etiketten, neutraler CNC-Testexport.
+
+## Auf dem Handy
+
+[Live-Vorschau](https://steinacher-designs.github.io/mad-max/) öffnen und installieren: **Android/Chrome:** Menü ⋮ → „App installieren“. **iPhone/Safari:** Teilen → „Zum Home-Bildschirm“. Danach startet madmax wie eine App und läuft auch offline.
 
 ## Installation
 

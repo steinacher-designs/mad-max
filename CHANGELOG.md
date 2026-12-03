@@ -2,6 +2,16 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.2.0] – 2026-12-03
+
+### Neu
+- **Beispielprojekt 2: Verkaufspult** nach Werkplan (4100 × 831 × 870 mm, schräger Flügel 15,5°, 76 Bauteile, 105 Verbindungen, 551 Bearbeitungen)
+- Gedrehte Baugruppen: Verbindungen und Nuten zwischen gleich ausgerichteten, schräg liegenden Bauteilen; Kollisionsprüfung mit orientierten Quadern (Trennachsentest)
+- DXF-Werkplanansicht mit Blöcken, Bemaßungen, Bögen, Zoom; ANSI-Kodierung
+- Handy-App: installierbar (PWA), offline nutzbar, mobiles Layout
+- Live-Entwicklungsseite (`dev.html`), Programm-Icon
+- 44 automatisierte Tests
+
 ## [0.1.0] – 2026-12-03 · erste Entwicklungsversion (Vorschau)
 
 ### Neu
