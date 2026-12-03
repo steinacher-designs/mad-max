@@ -1,6 +1,6 @@
 # CONTINUE – Übergabe für die nächste Entwicklungssitzung
 
-Stand: 2026-12-03 · Version 0.1.0 · Branch `main` · Live: https://steinacher-designs.github.io/mad-max/
+Stand: 2026-12-03 · Version 0.2.0 · Branch `main` · Live: https://steinacher-designs.github.io/mad-max/
 
 ## Sofort weiterarbeiten
 
@@ -8,7 +8,7 @@ Stand: 2026-12-03 · Version 0.1.0 · Branch `main` · Live: https://steinacher-
 git clone https://github.com/steinacher-designs/mad-max && cd mad-max
 npm ci
 npm run dev          # http://localhost:5173 – Änderungen live
-npm test             # 41 Tests müssen grün sein
+npm test             # 44 Tests müssen grün sein
 npx vite-node scripts/examples.ts   # Beispieldateien neu erzeugen
 ```
 
@@ -32,6 +32,10 @@ Im Browser steht der Zustand für Diagnose unter `window.__madmax` (Zustand-Stor
 - Statt SQLite wird die Bibliothek als JSON im Projekt gespeichert sowie per Import/Export ausgetauscht (läuft so auch im Browser). SQLite folgt für die Desktop-Version.
 - CSP erlaubt `unsafe-eval`, weil Open CASCADE (Emscripten/Embind) das braucht.
 
+## Beispielprojekte
+- `sampleProject()` – Sideboard Eiche (30 Teile)
+- `verkaufspultProject()` – Verkaufspult nach Kunden-Werkplan (76 Teile, schräger Flügel). Der Original-DXF-Werkplan liegt **nicht** im Repository (Kundendaten, enthält Fremdblöcke mit Weitergabeverbot), sondern nur in der lokal übergebenen Projektdatei. Annäherungen: Eckbereich als Blindeck, Dreieckszwickel zwischen Eckmodul und Flügel offen (nur Rechteckbauteile), Ladeneinteilung/Verbindungen fachgerecht ergänzt.
+
 ## Bekannte Fehler / Einschränkungen
 
 - Holztextur liegt je Fläche einmal (nicht maßstabsgetreu gekachelt); Schnittebene schneidet die Kantenlinien (Edges) nicht.
@@ -53,8 +57,8 @@ Mit diesen Dateien: Postprozessor `src/core/cam.ts → POSTPROCESSORS['hops']` i
 
 ## Nächste Schritte (in dieser Reihenfolge)
 
-1. Release `v0.1.0` taggen → Windows-Installer aus der Action prüfen (Installation auf Windows 11 testen)
-2. Programm-Icon (`build/icon.ico`) ergänzen
+1. Installer v0.2.0 (Releases) auf Windows 11 installieren und testen; Tags können aus dieser Umgebung nicht gepusht werden → Release über Actions → „Windows-Installer (Release)“ → Run workflow (Version aus package.json)
+1b. Polygonale Bauteile (Zwickel, Schrägschnitte) als Kontur statt Quader
 3. Manuelle Zuschnittanordnung im Projekt speichern
 4. Herstellerdaten-Workflow: Formular „Bohrbild aus Herstellerunterlage übernehmen“ + Quelle, dann `verified = true`
 5. Minifix/Clamex/Cabineo-Generatoren nach verifizierten Daten
