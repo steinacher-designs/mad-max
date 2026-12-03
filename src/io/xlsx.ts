@@ -82,7 +82,7 @@ export async function buildWorkbook(prj: Project, runs: MaterialRun[]): Promise<
   sheet(wb, 'CNC-Übersicht', [{ header: 'Pos.', key: 'pos', width: 6 }, { header: 'Bauteil', key: 'name', width: 26 }, { header: 'Datei', key: 'file', width: 28 }, { header: 'Aufspannungen', key: 'su', width: 12 }, { header: 'Bearbeitungen', key: 'ops', width: 12 }, { header: 'Werkzeug fehlt', key: 'miss', width: 12 }, { header: 'Status', key: 'st', width: 26 }],
     progs.map(p => { const ops = p.setups.flatMap(s => s.ops); return { pos: p.pos, name: p.name, file: p.fileBase, su: p.setups.length, ops: ops.length, miss: ops.filter(o => o.status !== 'ok').length, st: 'TESTEXPORT – nicht freigegeben' }; }), ['ops']);
   const costRows = needs.map(needRow);
-  for (const r of runs) costRows.push({ material: `${r.material?.name ?? r.materialId} – Platten lt. Optimierung`, kind: 'Platten', area: r.result.sheets.reduce((t, s) => t + s.length * s.width / 1e6, 0), len: 0, vol: 0, pcs: r.result.sheetCount, cost: r.result.cost, verified: '' });
+  for (const r of runs) costRows.push({ material: `${r.material?.name ?? r.materialId} – Platten lt. Optimierung`, kind: 'Platte' as const, area: r.result.sheets.reduce((t, s) => t + s.length * s.width / 1e6, 0), len: 0, vol: 0, pcs: r.result.sheetCount, cost: r.result.cost, verified: '' });
   sheet(wb, 'Materialkosten', needCols, costRows, ['cost']);
 
   const ws = wb.addWorksheet('Projektübersicht', { pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true } });

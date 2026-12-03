@@ -137,8 +137,8 @@ export function generateJointOps(joint: Joint, a: Part, b: Part): GenResult {
     if (joint.type === 'Holzdübel' || joint.type === 'Confirmat') {
       const isConf = joint.type === 'Confirmat';
       const dA = isConf ? extA : p.depthA;
-      const da: DrillOp = { kind: 'drill', id: uid('op'), at: la, face: faceA, diameter: isConf ? 7 : p.diameter, depth: round(dA), through: isConf || dA >= extA - 1e-6, purpose: isConf ? 'Confirmat Durchgang Ø7' : `Dübel Ø${p.diameter}×${p.length}`, jointId: joint.id };
-      const db: DrillOp = { kind: 'drill', id: uid('op'), at: lb, face: faceB, diameter: p.diameter, depth: p.depthB, through: p.depthB >= extB - 1e-6, purpose: isConf ? 'Confirmat Kernloch Ø5' : `Dübel Ø${p.diameter}×${p.length}`, jointId: joint.id };
+      const da: DrillOp = { kind: 'drill', id: uid('op'), at: la, face: faceA, diameter: isConf ? 7 : p.diameter, depth: round(dA), through: isConf, purpose: isConf ? 'Confirmat Durchgang Ø7' : `Dübel Ø${p.diameter}×${p.length}`, jointId: joint.id };
+      const db: DrillOp = { kind: 'drill', id: uid('op'), at: lb, face: faceB, diameter: p.diameter, depth: p.depthB, through: false, purpose: isConf ? 'Confirmat Kernloch Ø5' : `Dübel Ø${p.diameter}×${p.length}`, jointId: joint.id };
       opsA.push(da); opsB.push(db);
       if (!isConf && Math.abs(p.depthA + p.depthB - p.length) > 4) warnings.push(`Bohrtiefen (${p.depthA}+${p.depthB}) passen nicht zur Dübellänge ${p.length} mm (Leimraum max. 4 mm).`);
     } else {
@@ -151,7 +151,7 @@ export function generateJointOps(joint: Joint, a: Part, b: Part): GenResult {
       opsB.push(slot(b, lb, faceB, p.depthB));
     }
   }
-  if (pos.length === 0 && joint.type !== 'Stumpf (Leim)') warnings.push('Keine Positionen – Anzahl prüfen.');
+  if (pos.length === 0) warnings.push('Keine Positionen – Anzahl prüfen.');
   return { opsA, opsB, warnings };
 }
 
