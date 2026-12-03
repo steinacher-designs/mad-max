@@ -1,0 +1,20 @@
+[Hinweis] Herstellerdaten: Lamello Classic Pos. 5↔8: nicht als produktionsfähig gekennzeichnet (Herstellerdaten nicht verifiziert).
+[Hinweis] Herstellerdaten: Lamello Classic Pos. 10↔8: nicht als produktionsfähig gekennzeichnet (Herstellerdaten nicht verifiziert).
+[Hinweis] Beschlag: Schubladenführung Vollauszug (Vorlage) – rechts: Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Schubladenführung Vollauszug (Vorlage) – links: Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Stangengriff BA 128 (Vorlage): Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Schubladenführung Vollauszug (Vorlage) – rechts: Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Schubladenführung Vollauszug (Vorlage) – links: Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Stangengriff BA 128 (Vorlage): Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Schubladenführung Vollauszug (Vorlage) – rechts: Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Schubladenführung Vollauszug (Vorlage) – links: Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Stangengriff BA 128 (Vorlage): Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Topfscharnier 110° aufliegend (Vorlage): Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Montageplatte Topfscharnier (Vorlage): Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Stangengriff BA 128 (Vorlage): Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Lochreihe Fachboden links: Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Lochreihe Fachboden rechts: Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Bodenträger Ø5 (Vorlage): Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Hinweis] Beschlag: Kabeldurchlass Ø60: Vorlage, Bohrbild nicht vom Hersteller verifiziert.
+[Warnung] CNC-Konfiguration: Kein Werkzeug im Maschinenprofil hinterlegt – CNC-Export nur als Testexport.
+[Hinweis] Werkpläne: Keine Werkpläne hinterlegt.

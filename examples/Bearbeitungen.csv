@@ -1,0 +1,220 @@
+﻿Pos;Bauteil;Aufspannung;Nr;Typ;Zweck;X;Y;Z;X2;Y2;Richtung;Ø/Breite;Länge;Tiefe;Durchgang;Werkzeug;Status
+1;Sockel vorne;Seite 1;1;Bohren horizontal;Dübel Ø8×35;100;80;9.5;;;0/-1/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+1;Sockel vorne;Seite 1;2;Bohren horizontal;Dübel Ø8×35;570;80;9.5;;;0/-1/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+1;Sockel vorne;Seite 1;3;Bohren horizontal;Dübel Ø8×35;1040;80;9.5;;;0/-1/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+1;Sockel vorne;Seite 2;1;Bohren vertikal;Dübel Ø8×35;9.5;20;19;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+1;Sockel vorne;Seite 2;2;Bohren vertikal;Dübel Ø8×35;9.5;60;19;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+1;Sockel vorne;Seite 2;3;Bohren vertikal;Dübel Ø8×35;1130.5;60;19;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+1;Sockel vorne;Seite 2;4;Bohren vertikal;Dübel Ø8×35;1130.5;20;19;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+2;Sockel hinten;Seite 1;1;Bohren vertikal;Dübel Ø8×35;9.5;20;19;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+2;Sockel hinten;Seite 1;2;Bohren vertikal;Dübel Ø8×35;9.5;60;19;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+2;Sockel hinten;Seite 1;3;Bohren vertikal;Dübel Ø8×35;1130.5;60;19;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+2;Sockel hinten;Seite 1;4;Bohren vertikal;Dübel Ø8×35;1130.5;20;19;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+2;Sockel hinten;Seite 1;5;Bohren horizontal;Dübel Ø8×35;1040;80;9.5;;;0/-1/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+2;Sockel hinten;Seite 1;6;Bohren horizontal;Dübel Ø8×35;570;80;9.5;;;0/-1/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+2;Sockel hinten;Seite 1;7;Bohren horizontal;Dübel Ø8×35;100;80;9.5;;;0/-1/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+3;Sockel links;Seite 1;1;Bohren horizontal;Dübel Ø8×35;0;20;9.5;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+3;Sockel links;Seite 1;2;Bohren horizontal;Dübel Ø8×35;0;60;9.5;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+3;Sockel links;Seite 1;3;Bohren horizontal;Dübel Ø8×35;351;60;9.5;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+3;Sockel links;Seite 1;4;Bohren horizontal;Dübel Ø8×35;351;20;9.5;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+4;Sockel rechts;Seite 1;1;Bohren horizontal;Dübel Ø8×35;0;20;9.5;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+4;Sockel rechts;Seite 1;2;Bohren horizontal;Dübel Ø8×35;0;60;9.5;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+4;Sockel rechts;Seite 1;3;Bohren horizontal;Dübel Ø8×35;351;60;9.5;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+4;Sockel rechts;Seite 1;4;Bohren horizontal;Dübel Ø8×35;351;20;9.5;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 1;1;Bohren horizontal;Dübel Ø8×35;0;50;9.6;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 1;2;Bohren horizontal;Dübel Ø8×35;0;166.667;9.6;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 1;3;Bohren horizontal;Dübel Ø8×35;0;283.333;9.6;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 1;4;Bohren horizontal;Dübel Ø8×35;0;400;9.6;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 1;5;Bohren horizontal;Dübel Ø8×35;1161.6;400;9.6;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 1;6;Bohren horizontal;Dübel Ø8×35;1161.6;283.333;9.6;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 1;7;Bohren horizontal;Dübel Ø8×35;1161.6;166.667;9.6;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 1;8;Bohren horizontal;Dübel Ø8×35;1161.6;50;9.6;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 1;9;Tasche;Lamello Classic;580.8;70;19.2;;;0/0/-1;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+5;Boden;Seite 1;10;Tasche;Lamello Classic;580.8;215;19.2;;;0/0/-1;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+5;Boden;Seite 1;11;Tasche;Lamello Classic;580.8;360;19.2;;;0/0/-1;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+5;Boden;Seite 1;12;Nut;Nut Rückwand;0;434;19.2;1161.6;434;0/0/-1;8.5;;10;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+5;Boden;Seite 2;1;Bohren vertikal;Dübel Ø8×35;110.8;40.5;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 2;2;Bohren vertikal;Dübel Ø8×35;110.8;410.5;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 2;3;Bohren vertikal;Dübel Ø8×35;580.8;410.5;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 2;4;Bohren vertikal;Dübel Ø8×35;580.8;40.5;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 2;5;Bohren vertikal;Dübel Ø8×35;1050.8;40.5;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+5;Boden;Seite 2;6;Bohren vertikal;Dübel Ø8×35;1050.8;410.5;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+6;Seitenwand links;Seite 2;1;Bohren vertikal;Lochreihe;160;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;2;Bohren vertikal;Lochreihe;192;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;3;Bohren vertikal;Lochreihe;224;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;4;Bohren vertikal;Lochreihe;256;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;5;Bohren vertikal;Lochreihe;288;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;6;Bohren vertikal;Lochreihe;320;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;7;Bohren vertikal;Lochreihe;352;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;8;Bohren vertikal;Lochreihe;384;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;9;Bohren vertikal;Lochreihe;416;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;10;Bohren vertikal;Lochreihe;448;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;11;Bohren vertikal;Lochreihe;480;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;12;Bohren vertikal;Lochreihe;512;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;13;Bohren vertikal;Lochreihe;544;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;14;Bohren vertikal;Lochreihe;576;49;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;15;Bohren vertikal;Lochreihe;576;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;16;Bohren vertikal;Montageplatte Topfscharnier (Vorlage);602.5;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;17;Bohren vertikal;Montageplatte Topfscharnier (Vorlage);634.5;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;18;Bohren vertikal;Lochreihe;544;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;19;Bohren vertikal;Lochreihe;512;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;20;Bohren vertikal;Lochreihe;480;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;21;Bohren vertikal;Lochreihe;448;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;22;Bohren vertikal;Lochreihe;416;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;23;Bohren vertikal;Lochreihe;384;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;24;Bohren vertikal;Lochreihe;352;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;25;Bohren vertikal;Lochreihe;320;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;26;Bohren vertikal;Lochreihe;288;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;27;Bohren vertikal;Lochreihe;256;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;28;Bohren vertikal;Lochreihe;224;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;29;Bohren vertikal;Lochreihe;192;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;30;Bohren vertikal;Lochreihe;160;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;31;Bohren vertikal;Montageplatte Topfscharnier (Vorlage);117.5;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;32;Bohren vertikal;Montageplatte Topfscharnier (Vorlage);85.5;413;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+6;Seitenwand links;Seite 2;33;Bohren vertikal;Dübel Ø8×35;9.6;400;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+6;Seitenwand links;Seite 2;34;Bohren vertikal;Dübel Ø8×35;9.6;283.333;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+6;Seitenwand links;Seite 2;35;Bohren vertikal;Dübel Ø8×35;9.6;166.667;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+6;Seitenwand links;Seite 2;36;Bohren vertikal;Dübel Ø8×35;9.6;50;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+6;Seitenwand links;Seite 2;37;Bohren vertikal;Dübel Ø8×35;710.4;50;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+6;Seitenwand links;Seite 2;38;Bohren vertikal;Dübel Ø8×35;710.4;166.667;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+6;Seitenwand links;Seite 2;39;Bohren vertikal;Dübel Ø8×35;710.4;283.333;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+6;Seitenwand links;Seite 2;40;Bohren vertikal;Dübel Ø8×35;710.4;400;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+6;Seitenwand links;Seite 2;41;Nut;Nut Rückwand;9.2;16;19.2;710.8;16;0/0/-1;8.5;;10;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;1;Bohren vertikal;Führung;61.5;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;2;Bohren vertikal;Führung;61.5;261;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;3;Bohren vertikal;Führung;301.5;261;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;4;Bohren vertikal;Führung;301.5;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;5;Bohren vertikal;Führung;541.5;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;6;Bohren vertikal;Führung;541.5;261;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;7;Bohren vertikal;Dübel Ø8×35;710.4;283.333;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;8;Bohren vertikal;Dübel Ø8×35;710.4;166.667;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;9;Bohren vertikal;Dübel Ø8×35;710.4;50;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;10;Bohren vertikal;Dübel Ø8×35;710.4;400;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;11;Bohren vertikal;Dübel Ø8×35;9.6;400;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;12;Bohren vertikal;Dübel Ø8×35;9.6;283.333;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;13;Bohren vertikal;Dübel Ø8×35;9.6;166.667;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;14;Bohren vertikal;Dübel Ø8×35;9.6;50;19.2;;;0/0/-1;8;;12;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+7;Seitenwand rechts;Seite 1;15;Nut;Nut Rückwand;9.2;434;19.2;710.8;434;0/0/-1;8.5;;10;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+8;Mittelwand;Seite 1;1;Bohren vertikal;Lochreihe;140.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;2;Bohren vertikal;Lochreihe;172.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;3;Bohren vertikal;Lochreihe;204.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;4;Bohren vertikal;Lochreihe;236.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;5;Bohren vertikal;Lochreihe;268.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;6;Bohren vertikal;Lochreihe;300.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;7;Bohren vertikal;Lochreihe;332.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;8;Bohren vertikal;Lochreihe;364.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;9;Bohren vertikal;Lochreihe;396.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;10;Bohren vertikal;Lochreihe;428.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;11;Bohren vertikal;Lochreihe;460.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;12;Bohren vertikal;Lochreihe;492.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;13;Bohren vertikal;Lochreihe;524.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;14;Bohren vertikal;Lochreihe;556.8;37;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;15;Bohren vertikal;Lochreihe;556.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;16;Bohren vertikal;Lochreihe;524.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;17;Bohren vertikal;Lochreihe;492.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;18;Bohren vertikal;Lochreihe;460.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;19;Bohren vertikal;Lochreihe;428.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;20;Bohren vertikal;Lochreihe;396.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;21;Bohren vertikal;Lochreihe;364.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;22;Bohren vertikal;Lochreihe;332.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;23;Bohren vertikal;Lochreihe;300.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;24;Bohren vertikal;Lochreihe;268.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;25;Bohren vertikal;Lochreihe;236.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;26;Bohren vertikal;Lochreihe;204.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;27;Bohren vertikal;Lochreihe;172.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;28;Bohren vertikal;Lochreihe;140.8;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 1;29;Tasche;Lamello Classic;0;360;9.6;;;1/0/0;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+8;Mittelwand;Seite 1;30;Tasche;Lamello Classic;0;215;9.6;;;1/0/0;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+8;Mittelwand;Seite 1;31;Tasche;Lamello Classic;0;70;9.6;;;1/0/0;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+8;Mittelwand;Seite 1;32;Tasche;Lamello Classic;681.6;70;9.6;;;-1/0/0;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+8;Mittelwand;Seite 1;33;Tasche;Lamello Classic;681.6;215;9.6;;;-1/0/0;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+8;Mittelwand;Seite 1;34;Tasche;Lamello Classic;681.6;360;9.6;;;-1/0/0;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+8;Mittelwand;Seite 2;1;Bohren vertikal;Führung;42.3;169;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 2;2;Bohren vertikal;Führung;42.3;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 2;3;Bohren vertikal;Führung;282.3;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 2;4;Bohren vertikal;Führung;282.3;169;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 2;5;Bohren vertikal;Führung;522.3;169;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+8;Mittelwand;Seite 2;6;Bohren vertikal;Führung;522.3;393;19.2;;;0/0/-1;5;;12;nein;FEHLT (Bohrer Ø5);Werkzeug fehlt
+9;Rückwand;Seite 1;1;Bohren vertikal;Kabeldurchführung;900;600;8;;;0/0/-1;60;;8;ja;FEHLT (Bohrer Ø60);Werkzeug fehlt
+10;Deckel;Seite 1;1;Bohren horizontal;Dübel Ø8×35;0;50;9.6;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+10;Deckel;Seite 1;2;Bohren horizontal;Dübel Ø8×35;0;166.667;9.6;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+10;Deckel;Seite 1;3;Bohren horizontal;Dübel Ø8×35;0;283.333;9.6;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+10;Deckel;Seite 1;4;Bohren horizontal;Dübel Ø8×35;0;400;9.6;;;1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+10;Deckel;Seite 1;5;Bohren horizontal;Dübel Ø8×35;1161.6;400;9.6;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+10;Deckel;Seite 1;6;Bohren horizontal;Dübel Ø8×35;1161.6;283.333;9.6;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+10;Deckel;Seite 1;7;Bohren horizontal;Dübel Ø8×35;1161.6;166.667;9.6;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+10;Deckel;Seite 1;8;Bohren horizontal;Dübel Ø8×35;1161.6;50;9.6;;;-1/0/0;8;;24;nein;FEHLT (Bohrer Ø8);Werkzeug fehlt
+10;Deckel;Seite 2;1;Tasche;Lamello Classic;580.8;90;19.2;;;0/0/-1;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+10;Deckel;Seite 2;2;Tasche;Lamello Classic;580.8;235;19.2;;;0/0/-1;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+10;Deckel;Seite 2;3;Tasche;Lamello Classic;580.8;380;19.2;;;0/0/-1;4;56;10;nein;FEHLT (Fräser Ø4);Werkzeug fehlt
+10;Deckel;Seite 2;4;Nut;Nut Rückwand;0;16;19.2;1161.6;16;0/0/-1;8.5;;10;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+12;Drehtür;Seite 1;1;Bohren vertikal;Topfbohrung;100;21.5;19.2;;;0/0/-1;35;;13;nein;FEHLT (Bohrer Ø35);Werkzeug fehlt
+12;Drehtür;Seite 1;2;Bohren vertikal;Topfbohrung;617;21.5;19.2;;;0/0/-1;35;;13;nein;FEHLT (Bohrer Ø35);Werkzeug fehlt
+12;Drehtür;Seite 2;1;Bohren vertikal;Griffbohrung;294.5;40;19.2;;;0/0/-1;5;;19.2;ja;FEHLT (Bohrer Ø5);Werkzeug fehlt
+12;Drehtür;Seite 2;2;Bohren vertikal;Griffbohrung;422.5;40;19.2;;;0/0/-1;5;;19.2;ja;FEHLT (Bohrer Ø5);Werkzeug fehlt
+13;Ladenfront 3;Seite 1;1;Bohren vertikal;Griffbohrung;234.5;118.5;19.2;;;0/0/-1;5;;19.2;ja;FEHLT (Bohrer Ø5);Werkzeug fehlt
+13;Ladenfront 3;Seite 1;2;Bohren vertikal;Griffbohrung;362.5;118.5;19.2;;;0/0/-1;5;;19.2;ja;FEHLT (Bohrer Ø5);Werkzeug fehlt
+14;Ladenseite links 3;Seite 1;1;Bohren vertikal;Dübel Ø6×30;6;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+14;Ladenseite links 3;Seite 1;2;Bohren vertikal;Dübel Ø6×30;6;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+14;Ladenseite links 3;Seite 1;3;Bohren vertikal;Dübel Ø6×30;394;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+14;Ladenseite links 3;Seite 1;4;Bohren vertikal;Dübel Ø6×30;394;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+14;Ladenseite links 3;Seite 1;5;Nut;Nut Rückwand;6;14;12;394;14;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+15;Ladenseite rechts 3;Seite 2;1;Bohren vertikal;Dübel Ø6×30;6;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+15;Ladenseite rechts 3;Seite 2;2;Bohren vertikal;Dübel Ø6×30;6;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+15;Ladenseite rechts 3;Seite 2;3;Bohren vertikal;Dübel Ø6×30;394;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+15;Ladenseite rechts 3;Seite 2;4;Bohren vertikal;Dübel Ø6×30;394;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+15;Ladenseite rechts 3;Seite 2;5;Nut;Nut Rückwand;6;136;12;394;136;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+16;Ladenvorderstück 3;Seite 1;1;Bohren horizontal;Dübel Ø6×30;0;35;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+16;Ladenvorderstück 3;Seite 1;2;Bohren horizontal;Dübel Ø6×30;0;115;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+16;Ladenvorderstück 3;Seite 1;3;Bohren horizontal;Dübel Ø6×30;521.2;115;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+16;Ladenvorderstück 3;Seite 1;4;Bohren horizontal;Dübel Ø6×30;521.2;35;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+16;Ladenvorderstück 3;Seite 2;1;Nut;Nut Rückwand;0;136;12;521.2;136;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+17;Ladenrückstück 3;Seite 1;1;Bohren horizontal;Dübel Ø6×30;0;35;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+17;Ladenrückstück 3;Seite 1;2;Bohren horizontal;Dübel Ø6×30;0;115;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+17;Ladenrückstück 3;Seite 1;3;Bohren horizontal;Dübel Ø6×30;521.2;115;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+17;Ladenrückstück 3;Seite 1;4;Bohren horizontal;Dübel Ø6×30;521.2;35;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+17;Ladenrückstück 3;Seite 1;5;Nut;Nut Rückwand;0;14;12;521.2;14;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+19;Ladenfront 2;Seite 1;1;Bohren vertikal;Griffbohrung;234.5;118.5;19.2;;;0/0/-1;5;;19.2;ja;FEHLT (Bohrer Ø5);Werkzeug fehlt
+19;Ladenfront 2;Seite 1;2;Bohren vertikal;Griffbohrung;362.5;118.5;19.2;;;0/0/-1;5;;19.2;ja;FEHLT (Bohrer Ø5);Werkzeug fehlt
+20;Ladenseite links 2;Seite 1;1;Bohren vertikal;Dübel Ø6×30;6;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+20;Ladenseite links 2;Seite 1;2;Bohren vertikal;Dübel Ø6×30;6;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+20;Ladenseite links 2;Seite 1;3;Bohren vertikal;Dübel Ø6×30;394;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+20;Ladenseite links 2;Seite 1;4;Bohren vertikal;Dübel Ø6×30;394;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+20;Ladenseite links 2;Seite 1;5;Nut;Nut Rückwand;6;14;12;394;14;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+21;Ladenseite rechts 2;Seite 2;1;Bohren vertikal;Dübel Ø6×30;6;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+21;Ladenseite rechts 2;Seite 2;2;Bohren vertikal;Dübel Ø6×30;6;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+21;Ladenseite rechts 2;Seite 2;3;Bohren vertikal;Dübel Ø6×30;394;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+21;Ladenseite rechts 2;Seite 2;4;Bohren vertikal;Dübel Ø6×30;394;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+21;Ladenseite rechts 2;Seite 2;5;Nut;Nut Rückwand;6;136;12;394;136;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+22;Ladenvorderstück 2;Seite 1;1;Bohren horizontal;Dübel Ø6×30;0;35;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+22;Ladenvorderstück 2;Seite 1;2;Bohren horizontal;Dübel Ø6×30;0;115;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+22;Ladenvorderstück 2;Seite 1;3;Bohren horizontal;Dübel Ø6×30;521.2;115;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+22;Ladenvorderstück 2;Seite 1;4;Bohren horizontal;Dübel Ø6×30;521.2;35;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+22;Ladenvorderstück 2;Seite 2;1;Nut;Nut Rückwand;0;136;12;521.2;136;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+23;Ladenrückstück 2;Seite 1;1;Bohren horizontal;Dübel Ø6×30;0;35;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+23;Ladenrückstück 2;Seite 1;2;Bohren horizontal;Dübel Ø6×30;0;115;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+23;Ladenrückstück 2;Seite 1;3;Bohren horizontal;Dübel Ø6×30;521.2;115;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+23;Ladenrückstück 2;Seite 1;4;Bohren horizontal;Dübel Ø6×30;521.2;35;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+23;Ladenrückstück 2;Seite 1;5;Nut;Nut Rückwand;0;14;12;521.2;14;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+25;Ladenfront 1;Seite 1;1;Bohren vertikal;Griffbohrung;234.5;118.5;19.2;;;0/0/-1;5;;19.2;ja;FEHLT (Bohrer Ø5);Werkzeug fehlt
+25;Ladenfront 1;Seite 1;2;Bohren vertikal;Griffbohrung;362.5;118.5;19.2;;;0/0/-1;5;;19.2;ja;FEHLT (Bohrer Ø5);Werkzeug fehlt
+26;Ladenseite links 1;Seite 1;1;Bohren vertikal;Dübel Ø6×30;6;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+26;Ladenseite links 1;Seite 1;2;Bohren vertikal;Dübel Ø6×30;6;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+26;Ladenseite links 1;Seite 1;3;Bohren vertikal;Dübel Ø6×30;394;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+26;Ladenseite links 1;Seite 1;4;Bohren vertikal;Dübel Ø6×30;394;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+26;Ladenseite links 1;Seite 1;5;Nut;Nut Rückwand;6;14;12;394;14;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+27;Ladenseite rechts 1;Seite 2;1;Bohren vertikal;Dübel Ø6×30;6;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+27;Ladenseite rechts 1;Seite 2;2;Bohren vertikal;Dübel Ø6×30;6;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+27;Ladenseite rechts 1;Seite 2;3;Bohren vertikal;Dübel Ø6×30;394;115;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+27;Ladenseite rechts 1;Seite 2;4;Bohren vertikal;Dübel Ø6×30;394;35;12;;;0/0/-1;6;;8;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+27;Ladenseite rechts 1;Seite 2;5;Nut;Nut Rückwand;6;136;12;394;136;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+28;Ladenvorderstück 1;Seite 1;1;Bohren horizontal;Dübel Ø6×30;0;35;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+28;Ladenvorderstück 1;Seite 1;2;Bohren horizontal;Dübel Ø6×30;0;115;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+28;Ladenvorderstück 1;Seite 1;3;Bohren horizontal;Dübel Ø6×30;521.2;115;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+28;Ladenvorderstück 1;Seite 1;4;Bohren horizontal;Dübel Ø6×30;521.2;35;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+28;Ladenvorderstück 1;Seite 2;1;Nut;Nut Rückwand;0;136;12;521.2;136;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt
+29;Ladenrückstück 1;Seite 1;1;Bohren horizontal;Dübel Ø6×30;0;35;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+29;Ladenrückstück 1;Seite 1;2;Bohren horizontal;Dübel Ø6×30;0;115;6;;;1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+29;Ladenrückstück 1;Seite 1;3;Bohren horizontal;Dübel Ø6×30;521.2;115;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+29;Ladenrückstück 1;Seite 1;4;Bohren horizontal;Dübel Ø6×30;521.2;35;6;;;-1/0/0;6;;22;nein;FEHLT (Bohrer Ø6);Werkzeug fehlt
+29;Ladenrückstück 1;Seite 1;5;Nut;Nut Rückwand;0;14;12;521.2;14;0/0/-1;8.5;;6;nein;FEHLT (Fräser Ø8.5);Werkzeug fehlt

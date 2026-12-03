@@ -1,0 +1,26 @@
+# Changelog
+
+Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
+
+## [0.1.0] – 2026-12-03 · erste Entwicklungsversion (Vorschau)
+
+### Neu
+- Datenmodell in Millimetern: Bauteile mit lokalem Koordinatensystem, Schichtaufbau, Kanten, Bearbeitungen, Verbindungen, Beschläge, Werkpläne, Versionshistorie
+- 3D-Arbeitsbereich: Drehen/Zoomen/Verschieben, Auswahl & Mehrfachauswahl, Ausblenden/Isolieren, Transparenz, Schnittebene X/Y/Z, Perspektive/Orthogonal, Ansichten (Iso, Vorne, Seiten, Oben, Hinten), Material/Schattiert/Kanten/Draht, Abstands- und Winkelmessung, Kollisionsmarkierung, Positionsnummern, Bildexport
+- Explosionsansicht (stufenlos, baugruppenweise), Montageanimation mit bearbeitbarer Reihenfolge
+- Materialbibliothek (≈ 90 Vorlagen, als „nicht verifiziert“ gekennzeichnet), Import/Export als JSON
+- Mehrschichtige Aufbauten (Träger, Deck-/Gegenzugfurnier, Oberfläche) mit Roh-, Zuschnitt-, Bearbeitungs- und Fertigmaß
+- Kanteneditor (je Kante, auch per Klick im 3D-Modell)
+- Parametrische Verbindungen mit echten Bearbeitungen: Holzdübel, Lamello Classic, Festool Domino, Confirmat, eingeschobene Nut (Rückwand/Ladenboden); weitere Typen als Einträge ohne Bearbeitung gekennzeichnet
+- Beschlagsvorlagen mit Bohrbild: Topfscharnier, Lochreihe System 32, Griff, Schubladenführung, Verstellfuß, Kabeldurchlass, freies Bohrbild
+- Automatische Projektprüfung (Durchbohrung, Randabstand, Wandstärke, Überschneidung, Kollision, doppelte Teile, fehlendes Material/Kanten/Beschläge, CNC-Konfiguration)
+- Excel-Zuschnittliste (.xlsx, 10 Tabellenblätter, Century Gothic, Filter, fixierte Kopfzeile, Summen, Druckeinstellungen)
+- Zuschnittoptimierung: Plattensäge (Guillotine mit Schnittfolge), freies CNC-Nesting, Massivholz-Längenzuschnitt; Restplattenlager, manuelles Verschieben mit Überlappungsschutz; Export PDF/SVG/DXF; QR-Etiketten
+- Technische Zeichnungen aus dem Modell (Ansichten, Axonometrie, Explosion, Schnitt, Einzelteil mit Bohrbild) A4–A0, Maßstäbe 1:1–1:50 + benutzerdefiniert, Export PDF/SVG/DXF
+- Werkpläne hochladen (PDF, DXF, PNG, JPG, SVG), Bauteilen/Baugruppen zuordnen, geteilte Ansicht mit einstellbarer Größe
+- Neutrale CAM-Struktur, Aufspannungen, Werkstückkoordinaten, Werkzeugzuordnung; Export JSON/DXF/CSV/ZIP (Testexport)
+- Import: STEP, IGES (Open CASCADE/WASM), OBJ, STL, glTF/GLB, DXF (3DFACE, Polyface, extrudierte Polylinien) mit Bauteilerkennung
+- Projektdatei `.madmax` (ZIP mit Originalmodell, Plänen, Historie), Autosicherung, Rückgängig/Wiederherstellen
+- Planungs- und Werkstattmodus
+- Electron-Desktop-Hülle, Windows-Installer-Workflow, GitHub-Pages-Live-Vorschau
+- 41 automatisierte Tests

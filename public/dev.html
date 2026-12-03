@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>madmax · Live-Entwicklung</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Ctext x='16' y='21' font-size='13' text-anchor='middle' fill='%23fff' font-family='sans-serif'%3Emm%3C/text%3E%3C/svg%3E">
+<style>
+  :root { --bg:#0f0f0f; --panel:#161616; --line:#262626; --ink:#e9e6df; --ink2:#a19d95; --ink3:#6f6b64; --acc:#d06a3a; --ok:#5fbf86; --warn:#e2b04a; --err:#e5675b;
+    --font:"Century Gothic","URW Gothic","Futura","Questrial",system-ui,sans-serif; --mono:"JetBrains Mono","Cascadia Code",Consolas,ui-monospace,monospace; }
+  * { box-sizing:border-box } html,body { margin:0; height:100% }
+  body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:13px; display:grid; grid-template-rows:52px 1fr 30px; }
+  header { display:flex; align-items:center; gap:14px; padding:0 18px; border-bottom:1px solid var(--line); }
+  .mark { width:24px; height:24px; background:#fff; color:#111; display:grid; place-items:center; font-weight:700; font-size:11px }
+  .brand { font-weight:700; letter-spacing:.05em; font-size:15px } .brand small { color:var(--ink3); font-weight:400; letter-spacing:.12em; text-transform:uppercase; font-size:10px; margin-left:8px }
+  .live { display:inline-flex; align-items:center; gap:7px; padding:3px 10px; border:1px solid #3a2a22; color:var(--acc); font-size:11px; letter-spacing:.1em; text-transform:uppercase }
+  .live i { width:8px; height:8px; border-radius:50%; background:var(--acc); animation:pulse 1.4s infinite }
+  @keyframes pulse { 0%{opacity:1} 50%{opacity:.25} 100%{opacity:1} }
+  .sp { flex:1 } a { color:var(--ink); } a.btn { border:1px solid var(--line); padding:6px 12px; text-decoration:none; font-size:12px } a.btn:hover { border-color:var(--ink2) }
+  main { display:grid; grid-template-columns:300px 1fr 340px; min-height:0 }
+  aside, section { min-height:0; overflow:auto; border-right:1px solid var(--line) } section.ed { display:grid; grid-template-rows:38px 1fr; border-right:1px solid var(--line) }
+  h4 { margin:0; padding:14px 16px 8px; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink3); font-weight:400 }
+  .commit { padding:9px 16px; border-bottom:1px solid var(--line); cursor:pointer } .commit:hover, .commit.on { background:#1d1d1d }
+  .commit .m { white-space:nowrap; overflow:hidden; text-overflow:ellipsis } .commit .t { color:var(--ink3); font-size:11px; margin-top:3px; font-family:var(--mono) }
+  .commit.new { animation:flash 2s } @keyframes flash { from{background:#3a2418} to{background:transparent} }
+  .tabs { display:flex; border-bottom:1px solid var(--line); overflow-x:auto; background:var(--panel) }
+  .tabs div { padding:10px 14px; font-family:var(--mono); font-size:11.5px; color:var(--ink3); border-right:1px solid var(--line); white-space:nowrap; cursor:pointer }
+  .tabs div.on { color:var(--ink); background:var(--bg); box-shadow: inset 0 2px 0 var(--acc) }
+  pre { margin:0; padding:14px 0; font-family:var(--mono); font-size:12.5px; line-height:1.6; overflow:auto; white-space:pre }
+  .ln { display:block; padding:0 16px 0 0 } .ln b { display:inline-block; width:52px; text-align:right; color:#4a4741; font-weight:400; margin-right:16px; user-select:none }
+  .add { background:rgba(95,191,134,.09) } .add::before { content:''; } .del { background:rgba(229,103,91,.08); color:#a88 } .hunk { color:#6d8fc7 }
+  .kw { color:#d6875c } .str { color:#a7c587 } .com { color:#6f6b64; font-style:italic } .num { color:#c9a0dc } .ty { color:#e2c27a }
+  .cursor { display:inline-block; width:8px; height:15px; background:var(--acc); vertical-align:-2px; animation:blink 1s steps(1) infinite } @keyframes blink { 50%{opacity:0} }
+  .run { padding:10px 16px; border-bottom:1px solid var(--line) } .run .h { display:flex; gap:8px; align-items:center } .run .t { color:var(--ink3); font-size:11px; margin-top:3px }
+  .st { font-size:10px; padding:1px 7px; border:1px solid; letter-spacing:.05em; text-transform:uppercase; white-space:nowrap }
+  .st.ok { color:var(--ok); border-color:#2c4a37 } .st.err { color:var(--err); border-color:#5a2c28 } .st.run { color:var(--warn); border-color:#5a4824 }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border-bottom:1px solid var(--line) }
+  .stats div { background:var(--bg); padding:12px 16px } .stats b { display:block; font-size:22px; font-weight:400; margin-top:3px; font-variant-numeric:tabular-nums }
+  .stats span { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink3) }
+  footer { display:flex; align-items:center; gap:18px; padding:0 18px; border-top:1px solid var(--line); color:var(--ink3); font-size:11px; font-family:var(--mono) }
+  .bar { height:3px; background:var(--line); position:relative; margin-top:8px } .bar i { position:absolute; left:0; top:0; bottom:0; background:var(--acc); transition:width .3s }
+  .empty { padding:30px 16px; color:var(--ink3) }
+  @media (max-width: 1000px) { main { grid-template-columns:1fr } aside:first-child, aside:last-child { max-height:260px } }
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">mm</div><div class="brand">madmax <small>Live-Entwicklung</small></div>
+  <span class="live"><i></i>live</span>
+  <span id="branch" style="color:var(--ink3);font-family:var(--mono);font-size:11px"></span>
+  <span class="sp"></span>
+  <a class="btn" href="./">Anwendung öffnen</a>
+  <a class="btn" href="https://github.com/steinacher-designs/mad-max" target="_blank" rel="noopener">GitHub</a>
+</header>
+<main>
+  <aside><h4>Commits</h4><div id="commits"><div class="empty">Lade Commits …</div></div></aside>
+  <section class="ed"><div class="tabs" id="tabs"></div><pre id="code"><span class="cursor"></span></pre></section>
+  <aside>
+    <div class="stats">
+      <div><span>Commits</span><b id="sCommits">–</b></div>
+      <div><span>Letzter Push</span><b id="sLast" style="font-size:15px">–</b></div>
+      <div><span>Geänderte Dateien</span><b id="sFiles">–</b></div>
+      <div><span>Zeilen ±</span><b id="sLines" style="font-size:15px">–</b></div>
+    </div>
+    <h4>Build & Tests (GitHub Actions)</h4><div id="runs"><div class="empty">Lade …</div></div>
+  </aside>
+</main>
+<footer><span id="status">verbinde mit GitHub …</span><span class="sp"></span><span id="next"></span></footer>
+<script>
+const REPO = 'steinacher-designs/mad-max', API = 'https://api.github.com/repos/' + REPO;
+const etags = {}, cache = {};
+async function gh(path) {
+  const h = { Accept: 'application/vnd.github+json' };
+  if (etags[path]) h['If-None-Match'] = etags[path];
+  const r = await fetch(API + path, { headers: h });
+  if (r.status === 304) return cache[path];
+  if (!r.ok) throw new Error(r.status === 403 ? 'GitHub-Abfragelimit erreicht – neuer Versuch in Kürze' : 'GitHub ' + r.status);
+  etags[path] = r.headers.get('ETag'); cache[path] = await r.json(); return cache[path];
+}
+const ago = d => { const s = (Date.now() - new Date(d)) / 1000; if (s < 60) return 'gerade eben'; if (s < 3600) return `vor ${Math.floor(s / 60)} min`; if (s < 86400) return `vor ${Math.floor(s / 3600)} h`; return new Date(d).toLocaleDateString('de-AT'); };
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function hl(line) {
+  let s = esc(line);
+  s = s.replace(/(\/\/.*$)/, '<span class="com">$1</span>');
+  if (s.includes('class="com"')) return s;
+  s = s.replace(/('[^']*'|"[^"]*"|`[^`]*`)/g, '<span class="str">$1</span>');
+  s = s.replace(/\b(import|from|export|const|let|function|return|if|else|for|of|new|type|interface|async|await|class|extends)\b/g, '<span class="kw">$1</span>');
+  s = s.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="num">$1</span>');
+  s = s.replace(/\b(Part|Project|Joint|Material|Vec3|Frame|Operation|Hardware)\b/g, '<span class="ty">$1</span>');
+  return s;
+}
+let shownSha = null, typing = null, seen = new Set(), firstLoad = true;
+function typeFile(file) {
+  clearInterval(typing);
+  const pre = document.getElementById('code');
+  const lines = (file.patch || '(Binärdatei oder zu große Änderung – keine Vorschau)').split('\n').slice(0, 400);
+  let i = 0, out = [];
+  pre.innerHTML = '<span class="cursor"></span>';
+  let n = 0;
+  typing = setInterval(() => {
+    for (let k = 0; k < 2 && i < lines.length; k++, i++) {
+      const l = lines[i];
+      const cls = l.startsWith('@@') ? 'hunk' : l.startsWith('+') ? 'add' : l.startsWith('-') ? 'del' : '';
+      if (!l.startsWith('-') && !l.startsWith('@@')) n++;
+      out.push(`<span class="ln ${cls}"><b>${l.startsWith('@@') ? '⋯' : n}</b>${cls === 'hunk' ? esc(l) : hl(l)}</span>`);
+    }
+    pre.innerHTML = out.join('') + '<span class="cursor"></span>';
+    pre.scrollTop = pre.scrollHeight;
+    if (i >= lines.length) clearInterval(typing);
+  }, 45);
+}
+async function showCommit(sha) {
+  shownSha = sha;
+  document.querySelectorAll('.commit').forEach(e => e.classList.toggle('on', e.dataset.sha === sha));
+  const c = await gh('/commits/' + sha);
+  const files = (c.files || []).filter(f => /\.(ts|tsx|css|md|yml|cjs|html)$/.test(f.filename));
+  document.getElementById('sFiles').textContent = c.files?.length ?? 0;
+  document.getElementById('sLines').innerHTML = `<span style="color:var(--ok)">+${c.stats?.additions ?? 0}</span> <span style="color:var(--err)">−${c.stats?.deletions ?? 0}</span>`;
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  files.slice(0, 12).forEach((f, i) => {
+    const d = document.createElement('div');
+    d.textContent = f.filename.split('/').slice(-2).join('/');
+    d.title = f.filename;
+    d.onclick = () => { tabs.querySelectorAll('div').forEach(x => x.classList.remove('on')); d.classList.add('on'); typeFile(f); };
+    tabs.appendChild(d);
+    if (i === 0) { d.classList.add('on'); typeFile(f); }
+  });
+  if (!files.length) document.getElementById('code').innerHTML = '<div class="empty">Keine Quelltextänderungen in diesem Commit.</div>';
+}
+async function refresh() {
+  try {
+    const commits = await gh('/commits?per_page=30');
+    const box = document.getElementById('commits');
+    box.innerHTML = commits.map(c => `<div class="commit${!firstLoad && !seen.has(c.sha) ? ' new' : ''}" data-sha="${c.sha}"><div class="m">${esc(c.commit.message.split('\n')[0])}</div><div class="t">${c.sha.slice(0, 7)} · ${ago(c.commit.committer.date)}</div></div>`).join('');
+    box.querySelectorAll('.commit').forEach(e => e.onclick = () => showCommit(e.dataset.sha));
+    const newest = commits[0];
+    document.getElementById('sCommits').textContent = commits.length >= 30 ? '30+' : commits.length;
+    document.getElementById('sLast').textContent = ago(newest.commit.committer.date);
+    document.getElementById('branch').textContent = 'main @ ' + newest.sha.slice(0, 7);
+    if (firstLoad || !seen.has(newest.sha)) showCommit(newest.sha);
+    else if (shownSha) document.querySelectorAll('.commit').forEach(e => e.classList.toggle('on', e.dataset.sha === shownSha));
+    commits.forEach(c => seen.add(c.sha)); firstLoad = false;
+    const runs = await gh('/actions/runs?per_page=8');
+    document.getElementById('runs').innerHTML = (runs.workflow_runs || []).map(r => {
+      const st = r.status !== 'completed' ? ['run', r.status === 'queued' ? 'wartet' : 'läuft'] : r.conclusion === 'success' ? ['ok', 'bestanden'] : ['err', r.conclusion || 'fehler'];
+      return `<div class="run"><div class="h"><span class="st ${st[0]}">${st[1]}</span><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.name)}</span></div><div class="t">#${r.run_number} · ${esc(r.head_commit?.message.split('\n')[0] || '')} · ${ago(r.updated_at)}</div>${r.status !== 'completed' ? '<div class="bar"><i style="width:60%"></i></div>' : ''}</div>`;
+    }).join('') || '<div class="empty">Noch keine Läufe.</div>';
+    document.getElementById('status').textContent = 'verbunden · aktualisiert ' + new Date().toLocaleTimeString('de-AT');
+  } catch (e) { document.getElementById('status').textContent = e.message; }
+}
+let t = 45;
+setInterval(() => { t--; document.getElementById('next').textContent = `nächste Aktualisierung in ${t}s`; if (t <= 0) { t = 45; refresh(); } }, 1000);
+refresh();
+</script>
+</body>
+</html>

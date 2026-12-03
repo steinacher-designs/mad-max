@@ -124,6 +124,7 @@ export default function App() {
     <div className="nav">
       {VIEWS.filter(v => !s.workshop || v !== 'Konstruktion').map(v => <button key={v} className={view === v ? 'active' : ''} onClick={() => s.set({ view: v, assemblyStep: null })}>{v}</button>)}
       <span className="sp" />
+      {!isDesktop() && <a className="pill" style={{ alignSelf: 'center', marginRight: 6, textDecoration: 'none', color: 'var(--accent)' }} href="./dev.html" target="_blank" rel="noopener">● Live-Entwicklung</a>}
       {!isDesktop() && <span className="pill desk" style={{ alignSelf: 'center' }} title="Browser-Vorschau: Dateien werden heruntergeladen statt direkt gespeichert. Autosicherung im Browser-Speicher.">Browser-Vorschau</span>}
       {prj.locked && <span className="pill ok" style={{ alignSelf: 'center', marginLeft: 6 }}><Icon n="lock" size={11} />freigegeben</span>}
     </div>

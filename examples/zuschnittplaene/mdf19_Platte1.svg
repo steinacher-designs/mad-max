@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -70 2840 2160" font-family="Century Gothic, sans-serif">
+<defs><pattern id="hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="16" stroke="#9cc5ad" stroke-width="3"/></pattern>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#999"/></marker></defs>
+<text x="0" y="-30" font-size="34" font-weight="700">MDF 19 mm – Platte 1</text>
+<text x="2800" y="-30" font-size="26" text-anchor="end">2800 × 2070 mm · Ausnutzung 4.1 %</text>
+<rect x="0" y="0" width="2800" height="2070" fill="#fff" stroke="#111" stroke-width="3"/><rect x="178.8" y="10" width="2611.2" height="2050" fill="url(#hatch)" stroke="#2f7d4f" stroke-width="1.5" stroke-dasharray="8 6"/><g><rect x="10" y="10" width="80" height="1140" fill="#f2efe8" stroke="#111" stroke-width="2"/>
+<text x="50" y="580" font-size="22.4" text-anchor="middle" dominant-baseline="middle" font-weight="700">1</text>
+<text x="50" y="602.4" font-size="16" text-anchor="middle" fill="#444">80.0 × 1140.0</text>
+</g>
+<g><rect x="94.4" y="10" width="80" height="1140" fill="#f2efe8" stroke="#111" stroke-width="2"/>
+<text x="134.4" y="580" font-size="22.4" text-anchor="middle" dominant-baseline="middle" font-weight="700">2</text>
+<text x="134.4" y="602.4" font-size="16" text-anchor="middle" fill="#444">80.0 × 1140.0</text>
+</g>
+<g><rect x="10" y="1154.4" width="80" height="351" fill="#f2efe8" stroke="#111" stroke-width="2"/>
+<text x="50" y="1329.9" font-size="22.4" text-anchor="middle" dominant-baseline="middle" font-weight="700">3</text>
+<text x="50" y="1352.3000000000002" font-size="16" text-anchor="middle" fill="#444">80.0 × 351.0</text>
+</g>
+<g><rect x="94.4" y="1154.4" width="80" height="351" fill="#f2efe8" stroke="#111" stroke-width="2"/>
+<text x="134.4" y="1329.9" font-size="22.4" text-anchor="middle" dominant-baseline="middle" font-weight="700">4</text>
+<text x="134.4" y="1352.3000000000002" font-size="16" text-anchor="middle" fill="#444">80.0 × 351.0</text>
+</g><line x1="0" y1="10" x2="2800" y2="10" stroke="#b5562b" stroke-width="2.5"/><text x="1406" y="4" font-size="18" fill="#b5562b">1</text><line x1="10" y1="0" x2="10" y2="2070" stroke="#b5562b" stroke-width="2.5"/><text x="16" y="1029" font-size="18" fill="#b5562b">2</text><line x1="90" y1="10" x2="90" y2="2060" stroke="#b5562b" stroke-width="2.5"/><text x="96" y="1029" font-size="18" fill="#b5562b">3</text><line x1="10" y1="1150" x2="90" y2="1150" stroke="#b5562b" stroke-width="2.5"/><text x="56" y="1144" font-size="18" fill="#b5562b">4</text><line x1="174.4" y1="10" x2="174.4" y2="2060" stroke="#b5562b" stroke-width="2.5"/><text x="180.4" y="1029" font-size="18" fill="#b5562b">5</text><line x1="94.4" y1="1150" x2="174.4" y2="1150" stroke="#b5562b" stroke-width="2.5"/><text x="140.4" y="1144" font-size="18" fill="#b5562b">6</text><line x1="10" y1="1505.4" x2="90" y2="1505.4" stroke="#b5562b" stroke-width="2.5"/><text x="56" y="1499.4" font-size="18" fill="#b5562b">7</text><line x1="94.4" y1="1505.4" x2="174.4" y2="1505.4" stroke="#b5562b" stroke-width="2.5"/><text x="140.4" y="1499.4" font-size="18" fill="#b5562b">8</text></svg>
