@@ -52,10 +52,10 @@ export function edgeLength(p: Part, k: EdgeKey): number {
 }
 
 export function areaM2(p: Part) { return (p.length * p.width) / 1e6; }
-export function volumeM3(p: Part) { return (p.length * p.width * p.thickness) / 1e9; }
+export function volumeM3(p: Part) { return (p.volume ?? p.length * p.width * p.thickness) / 1e9; }
 
 export function partWeightKg(p: Part, mats: Map<string, Material>): number {
-  const a = areaM2(p);
+  const a = p.volume && p.thickness ? p.volume / p.thickness / 1e6 : areaM2(p);
   let kg = 0;
   if (!p.layers.length) return 0;
   for (const l of p.layers) {

@@ -12,6 +12,8 @@ export interface CamOp {
   x: number; y: number; z: number;
   /** Ende (Nut) */
   x2?: number; y2?: number;
+  /** Konturpunkte (Werkstückkoordinaten) bei Konturfräsung */
+  path?: [number, number][];
   /** Vorschubrichtung ins Material (Einheitsvektor, Werkstückkoordinaten) */
   dir: Vec3;
   diameter: number; width?: number; length?: number; depth: number; through: boolean;
@@ -46,6 +48,7 @@ export function dirToWorkpiece(d: Vec3, setup: 'Seite 1' | 'Seite 2', zero: Mach
   return [x + 0, y + 0, z + 0];
 }
 const round = (v: number) => Math.round(v * 1000) / 1000;
+const perim = (pts: [number, number][]) => pts.reduce((s, q, i) => { const r = pts[(i + 1) % pts.length]; return s + Math.hypot(r[0] - q[0], r[1] - q[1]); }, 0);
 const inward: Record<Face, Vec3> = { top: [0, 0, -1], bottom: [0, 0, 1], front: [0, 1, 0], back: [0, -1, 0], left: [1, 0, 0], right: [-1, 0, 0] };
 
 function findTool(m: MachineProfile | undefined, type: 'Bohrer' | 'Fräser', dia: number, depth: number) {
@@ -80,13 +83,23 @@ export function buildCamProgram(p: Part, machine?: MachineProfile): CamProgram {
     return { n: 0, type: 'Tasche', sourceOpId: o.id, purpose: o.purpose, x, y, z, dir, diameter: o.width, width: o.width, length: o.length, depth: o.depth, through: false, tool, status: tool.no ? 'ok' : 'Werkzeug fehlt' };
   };
   for (const o of p.ops) setups[setupOf(o.face)].ops.push(mk(o));
+  // Konturfräsung (Konturplatten): Innenkonturen zuerst, Außenkontur zuletzt, durchgehend
+  if (p.outline?.length) {
+    const tool = findTool(machine, 'Fräser', 0, p.thickness);
+    const conv = (poly: [number, number][]) => poly.map(([x, y]) => { const w = toWorkpiece(p, [x, y, p.thickness], 'Seite 1', zero); return [w[0], w[1]] as [number, number]; });
+    const add = (poly: [number, number][], purpose: string) => { const path = conv(poly); setups['Seite 1'].ops.push({ n: 0, type: 'Kontur', sourceOpId: 'kontur', purpose, x: path[0][0], y: path[0][1], z: p.thickness, dir: [0, 0, -1], diameter: 0, length: Math.round(perim(path)), depth: p.thickness, through: true, path, tool: { no: tool.no, hint: tool.no ? tool.hint : 'Fräser (Kontur)' }, status: tool.no ? 'ok' : 'Werkzeug fehlt' }); };
+    for (const h of p.holes ?? []) add(h, 'Innenkontur (Ausschnitt)');
+    add(p.outline, 'Außenkontur');
+  }
   const rank: Record<CamOpType, number> = { 'Bohren vertikal': 0, 'Bohren horizontal': 1, 'Tasche': 2, 'Nut': 3, 'Kontur': 4 };
+  void rank;
   for (const s of Object.values(setups)) {
     // Sortierung: Typ → Durchmesser → Nächster-Nachbar-Weg
     const groups = new Map<string, CamOp[]>();
     for (const o of s.ops) { const k = `${rank[o.type]}|${o.diameter}`; if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(o); }
     const ordered: CamOp[] = [];
     let cur = { x: 0, y: 0 };
+    const kontur = groups.get('4|0'); if (kontur) { groups.delete('4|0'); }
     for (const k of [...groups.keys()].sort((a, b) => { const [ra, da] = a.split('|').map(Number); const [rb, db] = b.split('|').map(Number); return ra - rb || da - db; })) {
       const rest = [...groups.get(k)!];
       while (rest.length) {
@@ -96,6 +109,7 @@ export function buildCamProgram(p: Part, machine?: MachineProfile): CamProgram {
         ordered.push(o); cur = { x: o.x2 ?? o.x, y: o.y2 ?? o.y };
       }
     }
+    if (kontur) ordered.push(...kontur.filter(o => !o.purpose.startsWith('Außen')), ...kontur.filter(o => o.purpose.startsWith('Außen')));
     ordered.forEach((o, i) => (o.n = i + 1));
     s.ops = ordered;
     if (machine) for (const o of s.ops) if (o.x < 0 || o.y < 0 || o.x > machine.maxX || o.y > machine.maxY) o.status = 'Grenze überschritten';
@@ -125,14 +139,16 @@ export function neutralJson(prog: CamProgram): string {
 /** Neutrale DXF je Aufspannung: Kontur + Bohrungen als Kreise auf sprechenden Layern. */
 export function neutralDxf(prog: CamProgram, setup: CamSetup): string {
   const L: string[] = ['0', 'SECTION', '2', 'ENTITIES'];
+  const poly = (layer: string, pts: [number, number][]) => { L.push('0', 'LWPOLYLINE', '8', layer, '90', String(pts.length), '70', '1'); for (const [x, y] of pts) L.push('10', f(x), '20', f(y)); };
   const line = (layer: string, x1: number, y1: number, x2: number, y2: number) => L.push('0', 'LINE', '8', layer, '10', f(x1), '20', f(y1), '30', '0', '11', f(x2), '21', f(y2), '31', '0');
   const f = (v: number) => (Math.round(v * 1000) / 1000).toString();
   const { length: Lw, width: W } = prog.workpiece;
-  line('KONTUR', 0, 0, Lw, 0); line('KONTUR', Lw, 0, Lw, W); line('KONTUR', Lw, W, 0, W); line('KONTUR', 0, W, 0, 0);
+  line('ROHTEIL', 0, 0, Lw, 0); line('ROHTEIL', Lw, 0, Lw, W); line('ROHTEIL', Lw, W, 0, W); line('ROHTEIL', 0, W, 0, 0);
   for (const o of setup.ops) {
     if (o.type === 'Bohren vertikal') L.push('0', 'CIRCLE', '8', `BOHRUNG_D${o.diameter}_T${o.through ? 'DURCH' : o.depth}`, '10', f(o.x), '20', f(o.y), '30', '0', '40', f(o.diameter / 2));
     else if (o.type === 'Bohren horizontal') line(`HBOHRUNG_D${o.diameter}_T${o.depth}_Z${o.z}`, o.x, o.y, o.x + o.dir[0] * o.depth, o.y + o.dir[1] * o.depth);
     else if (o.type === 'Nut') line(`NUT_B${o.width}_T${o.depth}`, o.x, o.y, o.x2!, o.y2!);
+    else if (o.type === 'Kontur' && o.path) poly(o.purpose.startsWith('Außen') ? `KONTUR_AUSSEN_T${o.depth}` : `KONTUR_INNEN_T${o.depth}`, o.path);
     else if (o.type === 'Tasche') L.push('0', 'POINT', '8', `TASCHE_${o.length}x${o.width}_T${o.depth}`, '10', f(o.x), '20', f(o.y), '30', '0');
   }
   L.push('0', 'ENDSEC', '0', 'EOF');

@@ -54,7 +54,7 @@ export function checkProject(p: Project): Issue[] {
     const isFront = x.kind === 'Tür' || x.kind === 'Ladenfront' || x.kind === 'Front';
     const m = carrier ? mats.get(carrier.materialId) : undefined;
     const needsEdge = m?.subtype === 'Rohspanplatte' || m?.subtype === 'MFB' || m?.subtype === 'Furnierte Spanplatte';
-    if (needsEdge) {
+    if (needsEdge && !x.outline && !x.freeformMeshId) {
       const keys = isFront ? (['front', 'back', 'left', 'right'] as const) : (['front'] as const);
       for (const k of keys) if (x.edges[k].type === 'keine' && x.kind !== 'Rückwand') issues.push({ severity: 'Warnung', category: 'Kanten', message: `${tag}: Kante „${k}“ nicht definiert (Spanplatte offen).`, partId: x.id });
     }

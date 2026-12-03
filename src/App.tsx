@@ -91,7 +91,7 @@ export default function App() {
   const view = s.view;
   return <div className={'app' + (s.workshop ? ' workshop' : '')} onClick={() => menu && setMenu('')}>
     <div className="topbar">
-      <div className="brand"><img src="./icons/mark.png" alt="" width={24} height={24} style={{ display: 'block' }} />madmax <small>v{APP_VERSION}</small></div>
+      <div className="brand"><img src="./icons/mark-v2.png" alt="" width={24} height={24} style={{ display: 'block' }} />madmax <small>v{APP_VERSION}</small></div>
       <input className="prjname" value={prj.name} disabled={s.workshop || prj.locked} onChange={e => useStore.setState({ project: { ...prj, name: e.target.value }, dirty: true })} />
       {s.dirty && <span className="hint" title="Automatisch lokal gesichert">● ungespeichert · Autosicherung aktiv</span>}
       <span className="sp" />

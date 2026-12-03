@@ -74,13 +74,52 @@ describe('Geometrieimport & Bauteilerkennung', () => {
     const p = r.parts[0];
     expect([p.length, p.width, p.thickness]).toEqual([800, 400, 19]);
   });
-  it('STL: Nicht-Quader wird als Netz (nicht fertigungsfähig) übernommen', async () => {
+  it('STL: Freiform wird als 3D-Freiformteil mit Volumen und Rohling übernommen', async () => {
     // Tetraeder
     const tri = (a: number[], b: number[], c: number[]) => `facet normal 0 0 0\nouter loop\nvertex ${a.join(' ')}\nvertex ${b.join(' ')}\nvertex ${c.join(' ')}\nendloop\nendfacet\n`;
     const A = [0, 0, 0], B = [100, 0, 0], C = [0, 100, 0], D = [0, 0, 100];
     const stl = `solid t\n${tri(A, C, B)}${tri(A, B, D)}${tri(A, D, C)}${tri(B, C, D)}endsolid t\n`;
     const r = await importFile(fileOf('t.stl', stl), { unit: 1, yUp: false, recognize: true });
-    expect(r.parts[0].isMeshOnly).toBe(true);
+    const p = r.parts[0];
+    expect(p.freeformMeshId).toBeTruthy();
+    expect(p.volume!).toBeCloseTo(100 ** 3 / 6, 0);
+    expect(p.isMeshOnly).toBeFalsy();
+  });
+  it('OBJ: gedrehter Quader (30°) wird mit richtigen Maßen erkannt', async () => {
+    const c = Math.cos(Math.PI / 6), sn = Math.sin(Math.PI / 6);
+    const P = (x: number, y: number, z: number) => [x * c - y * sn + 500, x * sn + y * c + 200, z];
+    const v = [[0, 0, 0], [800, 0, 0], [800, 400, 0], [0, 400, 0], [0, 0, 19], [800, 0, 19], [800, 400, 19], [0, 400, 19]].map(q => P(q[0], q[1], q[2]));
+    const f = [[1, 4, 3, 2], [5, 6, 7, 8], [1, 2, 6, 5], [2, 3, 7, 6], [3, 4, 8, 7], [4, 1, 5, 8]];
+    const obj = 'o Gedreht\n' + v.map(q => `v ${q.join(' ')}`).join('\n') + '\n' + f.map(q => 'f ' + q.join(' ')).join('\n') + '\n';
+    const r = await importFile(fileOf('rot.obj', obj), { unit: 1, yUp: false, recognize: true });
+    const p = r.parts[0];
+    expect([p.length, p.width, p.thickness]).toEqual([800, 400, 19]);
+    expect(p.outline).toBeUndefined(); expect(p.freeformMeshId).toBeUndefined();
+  });
+  it('OBJ: Platte mit Freiform-Umriss und Ausschnitt → Konturplatte + CNC-Kontur', async () => {
+    // L-förmige 19-mm-Platte mit rechteckigem Ausschnitt, als Prisma trianguliert
+    const outer: [number, number][] = [[0, 0], [600, 0], [600, 200], [250, 200], [250, 500], [0, 500]];
+    const hole: [number, number][] = [[50, 50], [150, 50], [150, 120], [50, 120]];
+    const T3 = await import('three');
+    const shape = new T3.Shape(outer.map(([x, y]) => new T3.Vector2(x, y)));
+    shape.holes.push(new T3.Path(hole.map(([x, y]) => new T3.Vector2(x, y))));
+    const g = new T3.ExtrudeGeometry(shape, { depth: 19, bevelEnabled: false }).toNonIndexed();
+    const pos = g.getAttribute('position');
+    let txt = 'o Kontur\n';
+    for (let i = 0; i < pos.count; i++) txt += `v ${pos.getX(i)} ${pos.getY(i)} ${pos.getZ(i)}\n`;
+    for (let i = 0; i < pos.count; i += 3) txt += `f ${i + 1} ${i + 2} ${i + 3}\n`;
+    const r = await importFile(fileOf('k.obj', txt), { unit: 1, yUp: false, recognize: true });
+    const p = r.parts[0];
+    expect(p.outline).toBeTruthy();
+    expect(p.thickness).toBeCloseTo(19, 2);
+    expect(p.holes!.length).toBe(1);
+    const { area } = await import('../src/core/freeform');
+    expect(Math.abs(area(p.outline!))).toBeCloseTo(600 * 200 + 250 * 300, 0);
+    const { buildCamProgram } = await import('../src/core/cam');
+    const prog = buildCamProgram(p);
+    const k = prog.setups.flatMap(s2 => s2.ops).filter(o => o.type === 'Kontur');
+    expect(k.length).toBe(2);
+    expect(k.some(o => o.purpose.includes('Außen'))).toBe(true);
   });
   it('STEP über Open CASCADE (10 mm Würfel)', async () => {
     const buf = readFileSync('node_modules/occt-import-js/test/testfiles/cube-10x10mm/Cube 10x10.stp');
