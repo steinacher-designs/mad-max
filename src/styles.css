@@ -128,3 +128,24 @@ table.grid td.n { text-align: right; font-variant-numeric: tabular-nums; white-s
 @media (max-width: 1100px) { .main { grid-template-columns: 230px 1fr 290px; } }
 .row > .field, .row > select.field { width: auto; flex: 0 1 auto; max-width: 340px; }
 .kv .row > .field { flex: 1 1 0; max-width: none; }
+
+@media (max-width: 820px) {
+  body { overflow: auto; }
+  .app { grid-template-rows: auto auto 1fr auto; height: auto; min-height: 100%; }
+  .topbar { flex-wrap: wrap; height: auto; padding: 6px 8px; gap: 4px; }
+  .prjname { min-width: 0; flex: 1 1 140px; }
+  .brand small, .topbar .hint { display: none; }
+  .nav { overflow-x: auto; padding: 0 4px; }
+  .nav button { padding: 10px 12px; white-space: nowrap; }
+  .main, .main.full, .workshop .main { grid-template-columns: 1fr !important; grid-template-rows: auto; height: auto; }
+  .main > .viewport { height: 62vh; order: -1; }
+  .panel { border-right: 0; border-top: 1px solid var(--line); max-height: none; }
+  .panel .pbody { max-height: 60vh; }
+  .split { grid-template-columns: 1fr !important; height: auto; }
+  .split > .viewport { height: 55vh; }
+  .split .gutter { display: none; }
+  .vtool { gap: 4px; } .vgroup button { padding: 4px 6px; } .vgroup input[type=range] { width: 70px; }
+  .page { padding: 14px; }
+  .status { flex-wrap: wrap; gap: 8px; padding: 4px 8px; height: auto; }
+  .cards { grid-template-columns: 1fr 1fr; }
+}
