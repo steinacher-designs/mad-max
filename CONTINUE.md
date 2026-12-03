@@ -1,6 +1,6 @@
 # CONTINUE – Übergabe für die nächste Entwicklungssitzung
 
-Stand: 2026-12-03 · Version 0.2.0 · Branch `main` · Live: https://steinacher-designs.github.io/mad-max/
+Stand: 2026-12-03 · Version 0.3.0 · Branch `main` · Live: https://steinacher-designs.github.io/mad-max/
 
 ## Sofort weiterarbeiten
 
@@ -8,7 +8,7 @@ Stand: 2026-12-03 · Version 0.2.0 · Branch `main` · Live: https://steinacher-
 git clone https://github.com/steinacher-designs/mad-max && cd mad-max
 npm ci
 npm run dev          # http://localhost:5173 – Änderungen live
-npm test             # 44 Tests müssen grün sein
+npm test             # 46 Tests müssen grün sein
 npx vite-node scripts/examples.ts   # Beispieldateien neu erzeugen
 ```
 
@@ -31,6 +31,13 @@ Im Browser steht der Zustand für Diagnose unter `window.__madmax` (Zustand-Stor
 - HOPS: Postprozessor absichtlich nicht implementiert (siehe unten).
 - Statt SQLite wird die Bibliothek als JSON im Projekt gespeichert sowie per Import/Export ausgetauscht (läuft so auch im Browser). SQLite folgt für die Desktop-Version.
 - CSP erlaubt `unsafe-eval`, weil Open CASCADE (Emscripten/Embind) das braucht.
+
+## Freiformen (seit 0.3.0)
+- `src/core/freeform.ts`: orientierter Hüllquader (Weltachsen, PCA, Flächennormalen + 5°-Drehungen → kleinstes Volumen), Prisma-Erkennung (alle Punkte auf z=0/z=T), Konturextraktion aus Randkanten der Deckfläche.
+- Bauteil-Felder `outline`/`holes` (Konturplatte) und `freeformMeshId`/`volume` (3D-Freiform). Viewer: `ExtrudeGeometry` bzw. Originalnetz in lokalen Koordinaten.
+- CNC: Konturen als `Kontur`-Operationen (Innen vor Außen), DXF-Layer `KONTUR_INNEN_T…`/`KONTUR_AUSSEN_T…`. Keine Werkzeugradiuskorrektur – macht das CAM-System.
+- Offen: Nesting mit echter Kontur (derzeit Hüllrechteck), Kanten entlang Freiform-Umriss, 3D-Fräsbahnen.
+- iPhone-Icon: Dateinamen tragen Version (`*-v2.png`) wegen iOS-Icon-Cache – bei Icon-Änderung erneut hochzählen.
 
 ## Beispielprojekte
 - `sampleProject()` – Sideboard Eiche (30 Teile)
