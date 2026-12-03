@@ -13,7 +13,7 @@ import { cutPlanDxf, camZip, sheetSvg } from '../src/io/exports';
 import { checkProject } from '../src/core/checks';
 
 const require = createRequire(import.meta.url);
-const fileOf = (name: string, data: string | Buffer) => ({ name, arrayBuffer: async () => { const b = typeof data === 'string' ? Buffer.from(data) : data; return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } });
+const fileOf = (name: string, data: string | Buffer) => ({ name, arrayBuffer: async () => { const b = typeof data === 'string' ? Buffer.from(data) : data; return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer; } });
 
 beforeAll(() => { const occt = require('occt-import-js'); setOcctFactory(() => occt()); });
 
