@@ -43,10 +43,17 @@ function fromObject3D(root: THREE.Object3D): ImportedMesh[] {
   return out;
 }
 
-async function loadOcct(buf: ArrayBuffer, kind: 'step' | 'iges', log: string[]): Promise<ImportedMesh[]> {
+let occtFactory: (() => Promise<any>) | null = null;
+/** Für Tests/Desktop: eigene Open-CASCADE-Instanz setzen */
+export function setOcctFactory(f: () => Promise<any>) { occtFactory = f; }
+async function getOcct() {
+  if (occtFactory) return occtFactory();
   const occtimportjs = (await import('occt-import-js')).default as any;
   const wasmUrl = (await import('occt-import-js/dist/occt-import-js.wasm?url')).default;
-  const occt = await occtimportjs({ locateFile: () => wasmUrl });
+  return occtimportjs({ locateFile: () => wasmUrl });
+}
+async function loadOcct(buf: ArrayBuffer, kind: 'step' | 'iges', log: string[]): Promise<ImportedMesh[]> {
+  const occt = await getOcct();
   const r = kind === 'step' ? occt.ReadStepFile(new Uint8Array(buf), null) : occt.ReadIgesFile(new Uint8Array(buf), null);
   if (!r.success) throw new Error('STEP/IGES konnte nicht gelesen werden.');
   log.push(`${r.meshes.length} Körper aus ${kind.toUpperCase()} gelesen (Open CASCADE, tesselliert).`);
@@ -205,7 +212,7 @@ function classify(ti: number, li: number, min: number[], max: number[], all: { m
   return 'Platte';
 }
 
-export async function importFile(file: File, opt: ImportOptions): Promise<ImportResult & { original: Project['original'] }> {
+export async function importFile(file: { name: string; arrayBuffer(): Promise<ArrayBuffer> }, opt: ImportOptions): Promise<ImportResult & { original: Project['original'] }> {
   const ext = file.name.split('.').pop()!.toLowerCase();
   const buf = await file.arrayBuffer();
   const log: string[] = [];
