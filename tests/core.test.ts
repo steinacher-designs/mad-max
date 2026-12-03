@@ -207,3 +207,31 @@ describe('CAM', () => {
     expect(lines).toBe(prj.parts.reduce((s, x) => s + x.ops.length, 0));
   });
 });
+
+describe('Beispielprojekt Verkaufspult (gedrehter Flügel)', async () => {
+  const { verkaufspultProject } = await import('../src/core/verkaufspult');
+  const prj = verkaufspultProject();
+  it('ist vollständig und fehlerfrei', () => {
+    expect(prj.parts.length).toBeGreaterThan(60);
+    const errs = checkProject(prj).filter(i => i.severity === 'Fehler').map(i => i.message);
+    expect(errs).toEqual([]);
+    const warns = checkProject(prj).filter(i => i.severity === 'Warnung').map(i => i.message);
+    expect(warns.filter(w => /berühren sich nicht|Durchdringung/.test(w))).toEqual([]);
+  });
+  it('Dübel im gedrehten Flügel liegen in beiden Teilen an derselben Weltposition', () => {
+    const fb = prj.parts.find(p => p.name === 'Flügel Boden')!;
+    const fs = prj.parts.find(p => p.name === 'Flügel Seite Anfang')!;
+    const j = prj.joints.find(x => x.partA === fs.id && x.partB === fb.id)!;
+    const da = fs.ops.filter(o => o.jointId === j.id), db = fb.ops.filter(o => o.jointId === j.id);
+    expect(da.length).toBe(5); expect(db.length).toBe(5);
+    for (let i = 0; i < 5; i++) {
+      const a = da[i], b = db[i];
+      if (a.kind !== 'drill' || b.kind !== 'drill') throw new Error();
+      const wa = localToWorld(fs.frame, a.at), wb = localToWorld(fb.frame, b.at);
+      wa.forEach((v, k) => expect(v).toBeCloseTo(wb[k], 4));
+    }
+  });
+  it('alle Teile werden zugeschnitten', () => {
+    for (const r of runOptimization(prj, 'saw')) expect(r.result.unplaced.map(u => u.label)).toEqual([]);
+  });
+});

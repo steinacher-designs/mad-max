@@ -93,6 +93,19 @@
    "sheetWidth": 2070
   },
   {
+   "id": "mdf20",
+   "name": "MDF 20 mm (lackierfähig)",
+   "category": "Holzwerkstoff",
+   "color": "#ecebe7",
+   "grain": false,
+   "verified": false,
+   "subtype": "MDF",
+   "density": 740,
+   "thickness": 20,
+   "sheetLength": 2800,
+   "sheetWidth": 2070
+  },
+  {
    "id": "mdf8",
    "name": "MDF 8 mm",
    "category": "Holzwerkstoff",
@@ -221,6 +234,19 @@
    "thickness": 26,
    "sheetLength": 3000,
    "sheetWidth": 1200
+  },
+  {
+   "id": "lh40e",
+   "name": "Leimholzplatte Eiche 40 mm",
+   "category": "Holzwerkstoff",
+   "color": "#b98d5a",
+   "grain": true,
+   "verified": false,
+   "subtype": "Leimholzplatte",
+   "density": 700,
+   "thickness": 40,
+   "sheetLength": 4100,
+   "sheetWidth": 1250
   },
   {
    "id": "lh20e",

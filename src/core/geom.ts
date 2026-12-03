@@ -98,3 +98,29 @@ export function frameAxisAligned(origin: Vec3, x: Vec3, y: Vec3): Frame {
 export function uid(prefix = 'id'): string {
   return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
 }
+
+/** Ist der Rahmen achsparallel zur Welt (jede Achse = ±Weltachse)? */
+export function isWorldAligned(f: Frame, tol = 1e-6): boolean {
+  return [f.x, f.y, f.z].every(v => v.filter(c => Math.abs(c) > tol).length === 1);
+}
+/** Achsen zweier Rahmen parallel (bis auf Permutation/Vorzeichen)? */
+export function framesAligned(a: Frame, b: Frame, tol = 1e-6): boolean {
+  return [b.x, b.y, b.z].every(v => [a.x, a.y, a.z].some(w => Math.abs(Math.abs(dot(v, w)) - 1) < tol));
+}
+
+/** Orientierte Quader schneiden sich (Trennachsentest, 15 Achsen). shrink verkleinert beide Quader → Berührung ≠ Schnitt. */
+export function obbIntersect(a: Pick<Part, 'frame' | 'length' | 'width' | 'thickness'>, b: Pick<Part, 'frame' | 'length' | 'width' | 'thickness'>, shrink = 0.05): boolean {
+  const ha = [a.length / 2 - shrink, a.width / 2 - shrink, a.thickness / 2 - shrink], hb = [b.length / 2 - shrink, b.width / 2 - shrink, b.thickness / 2 - shrink];
+  if (ha.some(h => h <= 0) || hb.some(h => h <= 0)) return false;
+  const A = [a.frame.x, a.frame.y, a.frame.z], B = [b.frame.x, b.frame.y, b.frame.z];
+  const ca = localToWorld(a.frame, [a.length / 2, a.width / 2, a.thickness / 2]), cb = localToWorld(b.frame, [b.length / 2, b.width / 2, b.thickness / 2]);
+  const t = sub(cb, ca);
+  const axes: Vec3[] = [...A, ...B];
+  for (const u of A) for (const v of B) { const c = cross(u, v); if (len(c) > 1e-6) axes.push(norm(c)); }
+  for (const L of axes) {
+    const ra = ha.reduce((s, h, i) => s + h * Math.abs(dot(A[i], L)), 0);
+    const rb = hb.reduce((s, h, i) => s + h * Math.abs(dot(B[i], L)), 0);
+    if (Math.abs(dot(t, L)) > ra + rb) return false;
+  }
+  return true;
+}

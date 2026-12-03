@@ -146,22 +146,34 @@ function PdfView({ url }: { url: string }) {
 function DxfView({ dataUrl }: { dataUrl: string }) {
   const svg = useMemo(() => {
     try {
-      const text = decodeURIComponent(escape(atob(dataUrl.split(',')[1])));
+      const bin = atob(dataUrl.split(',')[1]); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      let text = new TextDecoder('utf-8').decode(bytes);
+      if (text.includes('�')) text = new TextDecoder('windows-1252').decode(bytes);
       const dxf = new (DxfParser as any)().parseSync(text);
+      const blocks = dxf.blocks ?? {};
       const els: string[] = [];
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-      const ext = (x: number, y: number) => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); };
-      for (const e of dxf.entities ?? []) {
-        if (e.type === 'LINE') { const [a, b] = e.vertices; ext(a.x, a.y); ext(b.x, b.y); els.push(`<line x1="${a.x}" y1="${-a.y}" x2="${b.x}" y2="${-b.y}"/>`); }
-        else if (e.type === 'LWPOLYLINE' || e.type === 'POLYLINE') { const pts = e.vertices.map((v: any) => { ext(v.x, v.y); return `${v.x},${-v.y}`; }).join(' '); els.push(e.shape ? `<polygon points="${pts}"/>` : `<polyline points="${pts}"/>`); }
-        else if (e.type === 'CIRCLE') { ext(e.center.x - e.radius, e.center.y - e.radius); ext(e.center.x + e.radius, e.center.y + e.radius); els.push(`<circle cx="${e.center.x}" cy="${-e.center.y}" r="${e.radius}"/>`); }
-        else if (e.type === 'ARC') { const a0 = e.startAngle, a1 = e.endAngle; const x0 = e.center.x + e.radius * Math.cos(a0), y0 = e.center.y + e.radius * Math.sin(a0), x1 = e.center.x + e.radius * Math.cos(a1), y1 = e.center.y + e.radius * Math.sin(a1); const large = ((a1 - a0 + 2 * Math.PI) % (2 * Math.PI)) > Math.PI ? 1 : 0; ext(x0, y0); ext(x1, y1); els.push(`<path d="M${x0},${-y0} A${e.radius},${e.radius} 0 ${large} 0 ${x1},${-y1}"/>`); }
-        else if ((e.type === 'TEXT' || e.type === 'MTEXT') && e.startPoint) { ext(e.startPoint.x, e.startPoint.y); els.push(`<text x="${e.startPoint.x}" y="${-e.startPoint.y}" font-size="${e.textHeight ?? e.height ?? 2.5}" fill="#111" stroke="none">${String(e.text).replace(/</g, '&lt;')}</text>`); }
-      }
+      const draw = (e: any, ox = 0, oy = 0, sx = 1, sy = 1, rot = 0, depth = 0) => {
+        const c = Math.cos(rot * Math.PI / 180), sn = Math.sin(rot * Math.PI / 180);
+        const T = (x: number, y: number) => { const X = x * sx, Y = y * sy; const a = ox + X * c - Y * sn, b = oy + X * sn + Y * c; minX = Math.min(minX, a); maxX = Math.max(maxX, a); minY = Math.min(minY, b); maxY = Math.max(maxY, b); return [a, -b]; };
+        const pt = (p: any) => T(p.x, p.y).map(v => v.toFixed(2)).join(',');
+        if (e.type === 'LINE') els.push(`<polyline points="${pt(e.vertices[0])} ${pt(e.vertices[1])}"/>`);
+        else if ((e.type === 'LWPOLYLINE' || e.type === 'POLYLINE') && e.vertices?.length) els.push(`<polyline points="${e.vertices.map(pt).join(' ')}${e.shape ? ' ' + pt(e.vertices[0]) : ''}"/>`);
+        else if (e.type === 'CIRCLE') { const [a, b] = T(e.center.x, e.center.y); els.push(`<circle cx="${a}" cy="${b}" r="${e.radius * Math.abs(sx)}"/>`); }
+        else if (e.type === 'ARC') { let a0 = e.startAngle, a1 = e.endAngle; if (a1 < a0) a1 += 2 * Math.PI; const pts: string[] = []; for (let i = 0; i <= 16; i++) { const a = a0 + (a1 - a0) * i / 16; pts.push(pt({ x: e.center.x + e.radius * Math.cos(a), y: e.center.y + e.radius * Math.sin(a) })); } els.push(`<polyline points="${pts.join(' ')}"/>`); }
+        else if ((e.type === 'TEXT' || e.type === 'MTEXT') && (e.startPoint || e.position)) { const p0 = e.startPoint || e.position; const [a, b] = T(p0.x, p0.y); const tx = String(e.text ?? '').replace(/\\P/g, ' ').replace(/\{|\}|\\[A-Za-z][^;]*;/g, '').replace(/[<&]/g, ''); els.push(`<text x="${a}" y="${b}" font-size="${(e.textHeight ?? e.height ?? 2.5) * Math.abs(sy)}" fill="#b5562b" stroke="none">${tx}</text>`); }
+        else if (e.type === 'INSERT' && blocks[e.name] && depth < 5) { const [a, b] = [ox + (e.position.x * sx) * c - (e.position.y * sy) * sn, oy + (e.position.x * sx) * sn + (e.position.y * sy) * c]; for (const be of blocks[e.name].entities ?? []) draw(be, a, b, (e.xScale ?? 1) * sx, (e.yScale ?? 1) * sy, (e.rotation ?? 0) + rot, depth + 1); }
+        else if (e.type === 'DIMENSION' && blocks[e.block] && depth < 2) for (const be of blocks[e.block].entities ?? []) draw(be, ox, oy, sx, sy, rot, depth + 1);
+      };
+      for (const e of dxf.entities ?? []) draw(e);
       if (!els.length) return '<p style="padding:20px">Keine darstellbaren 2D-Elemente gefunden.</p>';
-      const w = maxX - minX, h = maxY - minY, pad = Math.max(w, h) * 0.03;
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX - pad} ${-maxY - pad} ${w + 2 * pad} ${h + 2 * pad}" style="width:100%;background:#fff"><g fill="none" stroke="#111" stroke-width="${Math.max(w, h) / 1500}" vector-effect="non-scaling-stroke">${els.join('')}</g></svg>`;
+      const w = maxX - minX, h = maxY - minY, pad = Math.max(w, h) * 0.02;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${minX - pad} ${-maxY - pad} ${w + 2 * pad} ${h + 2 * pad}" style="width:100%;background:#fff"><g fill="none" stroke="#111" stroke-width="1" vector-effect="non-scaling-stroke" style="vector-effect:non-scaling-stroke">${els.join('').replace(/<(polyline|circle)/g, '<$1 vector-effect="non-scaling-stroke"')}</g></svg>`;
     } catch (e: any) { return `<p style="padding:20px">DXF konnte nicht gelesen werden: ${e.message}</p>`; }
   }, [dataUrl]);
-  return <div style={{ padding: 12 }} dangerouslySetInnerHTML={{ __html: svg }} />;
+  const [zoom, setZoom] = useState(1);
+  return <div style={{ padding: 12 }}>
+    <div className="row" style={{ marginBottom: 8 }}><button className="btn sm" onClick={() => setZoom(z => Math.max(1, z / 1.5))}>−</button><span className="hint">{Math.round(zoom * 100)} %</span><button className="btn sm" onClick={() => setZoom(z => z * 1.5)}>+</button><span className="hint">Ziehen/Scrollen zum Navigieren</span></div>
+    <div style={{ width: `${zoom * 100}%` }} dangerouslySetInnerHTML={{ __html: svg }} />
+  </div>;
 }

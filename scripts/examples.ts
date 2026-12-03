@@ -9,6 +9,7 @@ import { cutPlanPdf, cutPlanDxf, sheetSvg, camZip, labelsPdf, drawingPdf } from 
 import { partDrawing, assemblyDrawing, drawingSvg } from '../src/io/drawings';
 import { neutralCsv, buildAllPrograms } from '../src/core/cam';
 import { checkProject } from '../src/core/checks';
+import { verkaufspultProject } from '../src/core/verkaufspult';
 
 const out = 'examples';
 mkdirSync(`${out}/zuschnittplaene`, { recursive: true });
@@ -43,3 +44,14 @@ const issues = checkProject(prj);
 writeFileSync(`${out}/Projektpruefung.txt`, issues.map(i => `[${i.severity}] ${i.category}: ${i.message}`).join('\n') + '\n');
 console.log(`Beispiele erzeugt: ${runs.reduce((a, r) => a + r.result.sheetCount, 0)} Platten, ${lin.bars.length} Massivholzstäbe, ${issues.filter(i => i.severity === 'Fehler').length} Fehler`);
 for (const r of runs) console.log(`  ${r.material?.name}: ${r.result.sheetCount} Platten, ${(r.result.utilization * 100).toFixed(1)} %`);
+
+// Zweites Beispiel: Verkaufspult (Werkplan selbst wird nicht veröffentlicht)
+const vp = verkaufspultProject();
+const vruns = runOptimization(vp, 'saw');
+mkdirSync(`${out}/verkaufspult`, { recursive: true });
+writeFileSync(`${out}/verkaufspult/Verkaufspult.madmax`, await buf(await saveProjectFile(vp)));
+writeFileSync(`${out}/verkaufspult/Verkaufspult_Zuschnittliste.xlsx`, Buffer.from(await buildWorkbook(vp, vruns) as ArrayBuffer));
+writeFileSync(`${out}/verkaufspult/Verkaufspult_Zuschnittplan.pdf`, await buf(cutPlanPdf(vruns, vp)));
+for (const v of ['Vorderansicht', 'Draufsicht', 'Axonometrie', 'Explosionszeichnung'] as const) writeFileSync(`${out}/verkaufspult/${v}.pdf`, await buf(drawingPdf(assemblyDrawing(vp, v, 'A3'))));
+writeFileSync(`${out}/verkaufspult/CNC_Testexport.zip`, await buf(await camZip(vp)));
+console.log(`Verkaufspult: ${vp.parts.length} Teile, ${vruns.reduce((a, r) => a + r.result.sheetCount, 0)} Platten, Fehler: ${checkProject(vp).filter(i => i.severity === 'Fehler').length}`);

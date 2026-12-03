@@ -1,5 +1,23 @@
 import type { Part, Joint, JointType, JointParams, Operation, Vec3, Face, DrillOp, PocketOp, GrooveOp } from './types';
-import { partAABB, worldToLocal, dirWorldToLocal, faceFromLocalNormal, faceDepthExtent, uid, round } from './geom';
+import { partAABB, partCorners, worldToLocal, dirWorldToLocal, faceFromLocalNormal, faceDepthExtent, uid, round, isWorldAligned, framesAligned, dot } from './geom';
+import type { AABB } from './geom';
+
+/** Bezugsrahmen (nur Drehung) für Kontaktsuche: Welt, oder – bei gedrehten Baugruppen – die Achsen von A. */
+interface Ref { x: Vec3; y: Vec3; z: Vec3 }
+const WORLD: Ref = { x: [1, 0, 0], y: [0, 1, 0], z: [0, 0, 1] };
+function refOf(a: Part, b: Part): Ref | null {
+  if (isWorldAligned(a.frame) && isWorldAligned(b.frame)) return WORLD;
+  if (!framesAligned(a.frame, b.frame)) return null;
+  return { x: a.frame.x, y: a.frame.y, z: a.frame.z };
+}
+const toRef = (r: Ref, w: Vec3): Vec3 => [dot(w, r.x), dot(w, r.y), dot(w, r.z)];
+const fromRef = (r: Ref, q: Vec3): Vec3 => [q[0] * r.x[0] + q[1] * r.y[0] + q[2] * r.z[0], q[0] * r.x[1] + q[1] * r.y[1] + q[2] * r.z[1], q[0] * r.x[2] + q[1] * r.y[2] + q[2] * r.z[2]];
+function refAABB(r: Ref, p: Part): AABB {
+  if (r === WORLD) return partAABB(p);
+  const min: Vec3 = [Infinity, Infinity, Infinity], max: Vec3 = [-Infinity, -Infinity, -Infinity];
+  for (const c of partCorners(p).map(w => toRef(r, w))) for (let i = 0; i < 3; i++) { min[i] = Math.min(min[i], c[i]); max[i] = Math.max(max[i], c[i]); }
+  return { min, max };
+}
 
 export interface Contact {
   axis: 0 | 1 | 2;          // Weltachse senkrecht zur Kontaktfläche
@@ -7,34 +25,40 @@ export interface Contact {
   /** Normale von A nach B (Weltrichtung) */
   nAB: Vec3;
   rect: { lo: [number, number]; hi: [number, number]; axes: [number, number] };
+  /** Bezugsrahmen der Koordinaten (Welt oder gedrehte Baugruppe) */
+  ref: Ref;
 }
 
 const TOL = 0.05;
 
 /** Findet eine flächige Berührung zweier (achsparalleler) Bauteile. */
 export function findContact(a: Part, b: Part): Contact | null {
-  const A = partAABB(a), B = partAABB(b);
+  const r = refOf(a, b);
+  if (!r) return null;
+  const A = refAABB(r, a), B = refAABB(r, b);
   for (const axis of [0, 1, 2] as const) {
     const o = [0, 1, 2].filter(i => i !== axis) as [number, number];
     const lo: [number, number] = [Math.max(A.min[o[0]], B.min[o[0]]), Math.max(A.min[o[1]], B.min[o[1]])];
     const hi: [number, number] = [Math.min(A.max[o[0]], B.max[o[0]]), Math.min(A.max[o[1]], B.max[o[1]])];
     if (hi[0] - lo[0] <= TOL || hi[1] - lo[1] <= TOL) continue;
     const n: Vec3 = [0, 0, 0];
-    if (Math.abs(A.max[axis] - B.min[axis]) < TOL) { n[axis] = 1; return { axis, plane: A.max[axis], nAB: n, rect: { lo, hi, axes: o } }; }
-    if (Math.abs(B.max[axis] - A.min[axis]) < TOL) { n[axis] = -1; return { axis, plane: A.min[axis], nAB: n, rect: { lo, hi, axes: o } }; }
+    if (Math.abs(A.max[axis] - B.min[axis]) < TOL) { n[axis] = 1; return { axis, plane: A.max[axis], nAB: fromRef(r, n), rect: { lo, hi, axes: o }, ref: r }; }
+    if (Math.abs(B.max[axis] - A.min[axis]) < TOL) { n[axis] = -1; return { axis, plane: A.min[axis], nAB: fromRef(r, n), rect: { lo, hi, axes: o }, ref: r }; }
   }
   return null;
 }
 
 /** Durchdringung (z. B. Rückwand in Nut) */
-export function findPenetration(a: Part, b: Part): { min: Vec3; max: Vec3 } | null {
-  const A = partAABB(a), B = partAABB(b);
+export function findPenetration(a: Part, b: Part): { min: Vec3; max: Vec3; ref: Ref } | null {
+  const r = refOf(a, b);
+  if (!r) return null;
+  const A = refAABB(r, a), B = refAABB(r, b);
   const min: Vec3 = [0, 0, 0], max: Vec3 = [0, 0, 0];
   for (let i = 0; i < 3; i++) {
     min[i] = Math.max(A.min[i], B.min[i]); max[i] = Math.min(A.max[i], B.max[i]);
     if (max[i] - min[i] <= TOL) return null;
   }
-  return { min, max };
+  return { min, max, ref: r };
 }
 
 export const JOINT_DEFAULTS: Record<JointType, { params: JointParams; generator: boolean; note: string }> = {
@@ -85,17 +109,18 @@ export function generateJointOps(joint: Joint, a: Part, b: Part): GenResult {
     if (!pen) return { opsA: [], opsB: [], warnings: ['Keine Durchdringung gefunden – Rückwand muss in das Teil hineinragen.'] };
     // Achse mit kleinster Ausdehnung der Durchdringung, die nicht B-Stärke ist → Nuttiefe
     const ext = [0, 1, 2].map(i => pen.max[i] - pen.min[i]);
-    const bLocalZ = b.frame.z.map(Math.abs);
+    const R = pen.ref;
+    const bLocalZ = toRef(R, b.frame.z).map(Math.abs);
     const thickAxis = bLocalZ.indexOf(Math.max(...bLocalZ));
     const remaining = [0, 1, 2].filter(i => i !== thickAxis);
     const depthAxis = ext[remaining[0]] < ext[remaining[1]] ? remaining[0] : remaining[1];
     const runAxis = remaining.find(i => i !== depthAxis)!;
-    const A = partAABB(a);
+    const A = refAABB(R, a);
     // Von welcher Seite dringt B ein? Seite von A, auf der sich B-Rest befindet
-    const B = partAABB(b);
+    const B = refAABB(R, b);
     const fromMax = B.max[depthAxis] > A.max[depthAxis] - TOL || (B.min[depthAxis] + B.max[depthAxis]) / 2 > (A.min[depthAxis] + A.max[depthAxis]) / 2;
     const nOut: Vec3 = [0, 0, 0]; nOut[depthAxis] = fromMax ? 1 : -1;
-    const face = faceOf(a, nOut);
+    const face = faceOf(a, fromRef(R, nOut));
     const surf = fromMax ? A.max[depthAxis] : A.min[depthAxis];
     const depth = ext[depthAxis];
     const mid = (pen.min[thickAxis] + pen.max[thickAxis]) / 2;
@@ -104,7 +129,7 @@ export function generateJointOps(joint: Joint, a: Part, b: Part): GenResult {
     s[thickAxis] = mid; e[thickAxis] = mid;
     s[runAxis] = pen.min[runAxis]; e[runAxis] = pen.max[runAxis];
     const g: GrooveOp = {
-      kind: 'groove', id: uid('op'), face, from: worldToLocal(a.frame, s).map(v => round(v)) as Vec3, to: worldToLocal(a.frame, e).map(v => round(v)) as Vec3,
+      kind: 'groove', id: uid('op'), face, from: worldToLocal(a.frame, fromRef(R, s)).map(v => round(v)) as Vec3, to: worldToLocal(a.frame, fromRef(R, e)).map(v => round(v)) as Vec3,
       width: round(ext[thickAxis] + p.offset), depth: round(depth), purpose: 'Nut Rückwand', jointId: joint.id,
     };
     return { opsA: [g], opsB: [], warnings };
@@ -131,8 +156,9 @@ export function generateJointOps(joint: Joint, a: Part, b: Part): GenResult {
   for (const t of pos) {
     const w: Vec3 = [0, 0, 0];
     w[c.axis] = c.plane; w[runAxis] = runStart + t; w[crossAxis] = crossMid + p.offset;
-    const la = worldToLocal(a.frame, w).map(v => round(v)) as Vec3;
-    const lb = worldToLocal(b.frame, w).map(v => round(v)) as Vec3;
+    const wq = fromRef(c.ref, w);
+    const la = worldToLocal(a.frame, wq).map(v => round(v)) as Vec3;
+    const lb = worldToLocal(b.frame, wq).map(v => round(v)) as Vec3;
     const tag = `${joint.type}`;
     if (joint.type === 'Holzdübel' || joint.type === 'Confirmat') {
       const isConf = joint.type === 'Confirmat';
@@ -143,7 +169,7 @@ export function generateJointOps(joint: Joint, a: Part, b: Part): GenResult {
       if (!isConf && Math.abs(p.depthA + p.depthB - p.length) > 4) warnings.push(`Bohrtiefen (${p.depthA}+${p.depthB}) passen nicht zur Dübellänge ${p.length} mm (Leimraum max. 4 mm).`);
     } else {
       const slot = (part: Part, at: Vec3, face: Face, depth: number): PocketOp => {
-        const runLocal = dirWorldToLocal(part.frame, unitAxis(runAxis)).map(Math.abs);
+        const runLocal = dirWorldToLocal(part.frame, fromRef(c.ref, unitAxis(runAxis))).map(Math.abs);
         const along = (['x', 'y', 'z'] as const)[runLocal.indexOf(Math.max(...runLocal))];
         return { kind: 'pocket', id: uid('op'), face, center: at, length: joint.type === 'Lamello Classic' ? p.length : p.length / 2 + 2, width: p.diameter, depth, alongAxis: along, purpose: tag, jointId: joint.id };
       };

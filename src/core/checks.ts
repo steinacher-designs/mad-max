@@ -1,5 +1,5 @@
 import type { Project, Part, DrillOp, Face } from './types';
-import { partAABB, aabbOverlapVolume, faceDepthExtent } from './geom';
+import { partAABB, aabbOverlapVolume, faceDepthExtent, obbIntersect, isWorldAligned } from './geom';
 import { layerMismatch } from './measures';
 import { JOINT_DEFAULTS, generateJointOps } from './joints';
 
@@ -94,11 +94,12 @@ export function checkProject(p: Project): Issue[] {
   const grooved = new Set(p.joints.filter(j => j.type === 'Nut (eingeschoben)').map(j => [j.partA, j.partB].sort().join('|')));
   const boxes = parts.map(x => ({ x, b: partAABB(x) }));
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-    const v = aabbOverlapVolume(boxes[i].b, boxes[j].b);
+    const bothAligned = isWorldAligned(boxes[i].x.frame) && isWorldAligned(boxes[j].x.frame);
+    const v = bothAligned ? aabbOverlapVolume(boxes[i].b, boxes[j].b) : (aabbOverlapVolume(boxes[i].b, boxes[j].b) > 0 && obbIntersect(boxes[i].x, boxes[j].x, 0.3) ? 1001 : 0);
     if (v > 1) {
       const key = [boxes[i].x.id, boxes[j].x.id].sort().join('|');
       if (grooved.has(key)) continue;
-      issues.push({ severity: 'Fehler', category: 'Kollision', message: `Pos. ${boxes[i].x.pos} ${boxes[i].x.name} und Pos. ${boxes[j].x.pos} ${boxes[j].x.name} durchdringen sich (${(v / 1000).toFixed(1)} cm³).`, partId: boxes[i].x.id });
+      issues.push({ severity: 'Fehler', category: 'Kollision', message: `Pos. ${boxes[i].x.pos} ${boxes[i].x.name} und Pos. ${boxes[j].x.pos} ${boxes[j].x.name} durchdringen sich${bothAligned ? ` (${(v / 1000).toFixed(1)} cm³)` : ''}.`, partId: boxes[i].x.id });
     }
     const a = boxes[i].b, b = boxes[j].b;
     if (a.min.every((v2, k) => Math.abs(v2 - b.min[k]) < 0.01) && a.max.every((v2, k) => Math.abs(v2 - b.max[k]) < 0.01))

@@ -11,6 +11,7 @@ import { AssemblyView } from './views/AssemblyView';
 import { Icon, Sel } from './ui/common';
 import { checkProject } from './core/checks';
 import { sampleProject, emptyProject, rebuildOps, renumber } from './core/project';
+import { verkaufspultProject } from './core/verkaufspult';
 import { saveProjectFile, loadProjectFile, download, pickFile } from './io/files';
 import { importFile, IMPORT_FORMATS } from './io/import';
 import { buildWorkbook } from './io/xlsx';
@@ -100,7 +101,8 @@ export default function App() {
           <button onClick={() => { setMenu(''); saveAs(); }}>Speichern unter … <span className="hint" style={{ marginLeft: 'auto' }}>Strg+S</span></button>
           <div className="hd">Neu</div>
           <button onClick={() => { setMenu(''); if (confirmLoss()) s.setProject(emptyProject(), 'Neues Projekt'); }}>Leeres Projekt</button>
-          <button onClick={() => { setMenu(''); if (confirmLoss()) s.setProject(sampleProject(), 'Beispielprojekt geladen'); }}>Beispielprojekt Sideboard</button>
+          <button onClick={() => { setMenu(''); if (confirmLoss()) { s.setProject(sampleProject(), 'Beispielprojekt geladen'); s.set({ viewPreset: { name: 'iso', n: s.viewPreset.n + 1 } }); } }}>Beispielprojekt Sideboard</button>
+          <button onClick={() => { setMenu(''); if (confirmLoss()) { s.setProject(verkaufspultProject(), 'Beispielprojekt Verkaufspult geladen'); s.set({ view: '3D-Modell', viewPreset: { name: 'iso', n: s.viewPreset.n + 1 } }); } }}>Beispielprojekt Verkaufspult (nach Werkplan)</button>
           <div className="hd">Sicherung</div>
           <button onClick={() => { setMenu(''); clearAutosave(); s.notify('Lokale Autosicherung gelöscht.'); }}>Autosicherung zurücksetzen</button>
         </div>}
