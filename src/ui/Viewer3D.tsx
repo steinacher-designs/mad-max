@@ -238,7 +238,7 @@ function CameraRig({ bounds }: { bounds: { min: number[]; max: number[] } | null
     if (!bounds) return;
     const c = new THREE.Vector3((bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2, (bounds.min[2] + bounds.max[2]) / 2);
     const r = Math.max(bounds.max[0] - bounds.min[0], bounds.max[1] - bounds.min[1], bounds.max[2] - bounds.min[2]);
-    const d = r * 1.9;
+    const d = r * 2.4;
     const dirs: Record<string, [number, number, number]> = { iso: [0.9, -1.4, 0.9], vorne: [0, -1, 0], hinten: [0, 1, 0], links: [-1, 0, 0], rechts: [1, 0, 0], oben: [0, -0.001, 1], axo: [1, -1, 1] };
     const v = new THREE.Vector3(...(dirs[preset.name] ?? dirs.iso)).normalize().multiplyScalar(d);
     camera.position.copy(c.clone().add(v));
@@ -251,7 +251,7 @@ function CameraRig({ bounds }: { bounds: { min: number[]; max: number[] } | null
     camera.lookAt(c);
     camera.updateProjectionMatrix();
     if (controls) { controls.target.copy(c); controls.update(); }
-  }, [preset.n, preset.name, camMode, !!bounds, controls]);
+  }, [preset.n, preset.name, camMode, bounds ? bounds.min.map(Math.round).join() + bounds.max.map(Math.round).join() : '', controls]);
   return null;
 }
 
@@ -311,7 +311,7 @@ export function Viewer3D() {
       }
     }
     return list.length ? unionAABB(list) : null;
-  }, [prj.parts.length, prj.original]);
+  }, [prj.id, prj.parts.length, prj.original]);
   const r = bounds ? Math.max(...[0, 1, 2].map(i => bounds.max[i] - bounds.min[i])) : 1000;
   return (
     <Canvas key={camMode} shadows gl={{ antialias: true, localClippingEnabled: true, preserveDrawingBuffer: true }} orthographic={camMode === 'orthogonal'}

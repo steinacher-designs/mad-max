@@ -1,0 +1,31 @@
+appId: at.steinacher.madmax
+productName: madmax
+copyright: madmax
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - electron/**
+  - package.json
+asar: true
+fileAssociations:
+  - ext: madmax
+    name: madmax Projekt
+    description: madmax Projektdatei
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  signAndEditExecutable: false
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  perMachine: false
+  createDesktopShortcut: true
+  artifactName: madmax-Setup-${version}.${ext}
+  language: "3079"
+portable:
+  artifactName: madmax-portable-${version}.${ext}
