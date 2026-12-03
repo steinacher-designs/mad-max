@@ -41,7 +41,7 @@ export function buildCutRows(prj: Project, merge = true): CutRow[] {
       grain: p.grain === 'length' ? 'Länge' : p.grain === 'width' ? 'Breite' : '—',
       edges: { front: edgeLabel(p, 'front', mats), back: edgeLabel(p, 'back', mats), left: edgeLabel(p, 'left', mats), right: edgeLabel(p, 'right', mats) },
       surface: surface || '—', area: areaM2(p) * qty, volume: volumeM3(p) * qty, weight: partWeightKg(p, mats) * qty,
-      cnc: p.ops.length ? buildCamProgram(p, prj.machines[0]).fileBase : '—', notes: p.notes,
+      cnc: p.ops.length || p.outline?.length ? buildCamProgram(p, prj.machines[0]).fileBase : '—', notes: p.notes,
       partIds: list.map(x => x.id), carrierId: carrier?.materialId ?? '', kind: p.kind,
     });
   }

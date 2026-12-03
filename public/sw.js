@@ -1,5 +1,5 @@
 // madmax Service Worker – macht die App offline nutzbar (Cache zuerst, Netzwerk aktualisiert im Hintergrund)
-const CACHE = 'madmax-v0.2.1';
+const CACHE = 'madmax-v0.3.0';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest', './icons/icon-192-v2.png']))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {

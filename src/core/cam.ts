@@ -123,7 +123,7 @@ export function buildCamProgram(p: Part, machine?: MachineProfile): CamProgram {
 }
 
 export function buildAllPrograms(prj: Project): CamProgram[] {
-  return prj.parts.filter(p => !p.isMeshOnly && p.ops.length).map(p => buildCamProgram(p, prj.machines[0]));
+  return prj.parts.filter(p => !p.isMeshOnly && (p.ops.length || p.outline?.length)).map(p => buildCamProgram(p, prj.machines[0]));
 }
 
 // -------- Postprozessoren --------

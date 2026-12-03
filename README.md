@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-<img alt="Version" src="https://img.shields.io/badge/version-0.2.0-111">
+<img alt="Version" src="https://img.shields.io/badge/version-0.3.0-111">
 <img alt="Status" src="https://img.shields.io/badge/status-in%20Entwicklung-b5562b">
-<img alt="Tests" src="https://img.shields.io/badge/tests-44%20bestanden-2f7d4f">
+<img alt="Tests" src="https://img.shields.io/badge/tests-46%20bestanden-2f7d4f">
 <img alt="Plattform" src="https://img.shields.io/badge/Windows%2010%2F11-Desktop-555">
 <img alt="Offline" src="https://img.shields.io/badge/offline-ja-555">
 </p>
@@ -39,6 +39,7 @@
 | **3D-Arbeitsbereich** | Drehen, Zoomen, Auswahl/Mehrfachauswahl, Ausblenden, Isolieren, Transparenz, Schnittebene, Ortho/Perspektive, Draht/Kanten/Material, Abstands- und Winkelmessung, Kollisionsmarkierung | ✅ |
 | **Explosion & Montage** | stufenlose Explosion, je Baugruppe, Positionsnummern, Montageanimation mit bearbeitbarer Reihenfolge | ✅ |
 | **Import** | STEP, IGES (Open CASCADE), OBJ, STL, glTF/GLB, DXF (3D-Flächen); Original bleibt erhalten; Bauteilerkennung mit Bestätigung | ✅ / DXF teilweise |
+| **Freiformen** | Konturplatten (beliebiger Umriss + Ausschnitte) mit CNC-Konturfräsung, 3D-Freiformteile mit Rohling, gedrehte Teile | ✅ (3D-Fräsbahnen ❌) |
 | | DWG, IFC | ❌ noch nicht |
 | **Material** | Bibliothek ≈ 90 Vorlagen, eigene Materialien, Import/Export, Schichtaufbau mit Furnierbild | ✅ |
 | **Maße** | Roh-, Zuschnitt-, Bearbeitungs- und Fertigmaß aus Kanten und Zugaben | ✅ |

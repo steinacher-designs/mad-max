@@ -8,7 +8,8 @@
 | Keine Abos/APIs, lokale Daten | ✅ | |
 | Automatische Sicherung, Undo/Redo | ✅ | |
 | SQLite | ❌ | JSON in Projektdatei + Bibliotheks-Import/Export |
-| Import STEP/IGES/OBJ/STL/glTF | ✅ | über Hüllquader-Erkennung; B-Rep-Details (Bohrungen aus STEP) werden nicht ausgewertet |
+| Import STEP/IGES/OBJ/STL/glTF | ✅ | orientierter Hüllquader: Platten (auch gedreht), Konturplatten mit CNC-Kontur, 3D-Freiformen; Bohrungen aus STEP werden noch nicht als Bearbeitung übernommen |
+| Freiformen | 🟡 | Konturplatten: ✅ inkl. Konturfräsung. Echte 3D-Freiformen: Darstellung, Material, Rohling ✅; 3D-Fräsbahnen ❌ |
 | Import DXF | 🟡 | 3DFACE, Polyface, extrudierte Polylinien, Blöcke ohne Rotation; kein 3DSOLID |
 | Import DWG / IFC | ❌ | Hinweis auf STEP/DXF; Roadmap |
 | Layer, Blöcke, Namen, Farben | 🟡 | Namen/Farben/Layer ja; Baugruppen aus STEP-Struktur nur als Gruppenname |

@@ -2,6 +2,17 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.3.0] – 2026-12-03
+
+### Neu
+- **Freiform-Import:** Jeder importierte Körper wird mit einem orientierten Hüllquader vermessen, auch gedrehte Teile.
+  - Quader → normales Plattenbauteil (gedreht oder achsparallel)
+  - Platte mit beliebigem Umriss und Ausschnitten → **Konturplatte**: echte Form in 3D und Zeichnung, **Außen- und Innenkontur als CNC-Fräsung** (neutrales JSON/DXF)
+  - Echte 3D-Freiform → **Freiformteil**: Originalform sichtbar, Material zuweisbar, Rohling (Hüllquader) in Zuschnitt und Kosten, Gewicht aus echtem Volumen
+- **Handy-Layout überarbeitet:** feste Kopf- und Navigationsleiste, Icon-Buttons, wischbare Werkzeugleiste, Eigenschaften direkt unter dem 3D-Modell, kein seitliches Überlaufen
+- **Neues Icon:** pinkes M auf Lila (App, Handy, Windows, Favicon)
+- 46 automatisierte Tests
+
 ## [0.2.0] – 2026-12-03
 
 ### Neu
