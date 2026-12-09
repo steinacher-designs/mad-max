@@ -2,6 +2,17 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.4.0] – 2026-12-10
+
+### Neu
+- **Bauteiltyp aus dem Namen:** Zarge, Ladenfront, Drehtür, Fachboden, Korpusboden … werden aus den Bauteilnamen im STEP erkannt
+- **Beschläge aus dem 3D-Modell** (Vollauszug, Topfscharnier, Stellfuß, Kabeldurchlass …) werden als Beschlag geführt: nicht im Holzzuschnitt, in der Beschlagsliste
+- **Nuten automatisch erkennen:** eingeschobene Teile (Ladenboden, Rückwand) werden aus der Durchdringung erkannt und als Nut-Bearbeitung angelegt
+- **Material nach Plattenstärke zuweisen** (Projekt) und für eine Mehrfachauswahl (Inspektor)
+- Umlaute in STEP-Namen werden korrekt gelesen; exakter Hüllquader über echte Kantenrichtungen
+- Kollisionsprüfung: Kontur-/Freiform-/Gehrungsteile werden als Hinweis zur Sichtprüfung gemeldet statt als Fehlalarm
+- 48 automatisierte Tests
+
 ## [0.3.0] – 2026-12-03
 
 ### Neu

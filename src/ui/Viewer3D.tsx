@@ -302,7 +302,7 @@ function SceneContent() {
     {visibleParts.map(p => {
       const carrier = p.layers.find(l => l.role === 'Deckfurnier') ?? p.layers.find(l => l.role === 'Träger');
       const mat = carrier ? mats.get(carrier.materialId) : undefined;
-      const color = mat?.color ?? '#d4d4d4';
+      const color = p.kind === 'Beschlag' || p.kind === 'Metallteil' ? '#9aa0a6' : mat?.color ?? '#dcd8d0';
       const o0 = offsets.get(p.id);
       let off = o0 ? new THREE.Vector3(...o0) : undefined;
       if (step !== null && order[step] === p.id && anim < 1) {

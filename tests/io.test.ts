@@ -63,7 +63,7 @@ describe('Geometrieimport & Bauteilerkennung', () => {
     const seite = r.parts.find(p => p.name === 'Seite')!;
     expect([seite.length, seite.width, seite.thickness]).toEqual([720, 450, 19]);
     expect(seite.kind).toBe('Seitenwand');
-    expect(seite.kindConfirmed).toBe(false);
+    expect(seite.kindConfirmed).toBe(true); // Typ aus Name „Seite“
     const boden = r.parts.find(p => p.name === 'Boden')!;
     expect(boden.kind).toBe('Boden');
     expect(r.original!.dataBase64.length).toBeGreaterThan(10);
@@ -174,5 +174,23 @@ describe('Zeichnungen & Plan-Exporte', () => {
   });
   it('Beispiel hat nach Export unveränderte Prüfung', () => {
     expect(checkProject(prj).filter(i => i.severity === 'Fehler')).toEqual([]);
+  });
+});
+
+describe('Namen & Beschläge aus Import', async () => {
+  const { fixText, kindFromName } = await import('../src/io/import');
+  it('repariert Latin-1-gelesene UTF-8-Namen', () => {
+    expect(fixText('FlÃ¼gel')).toBe('Flügel');
+    expect(fixText('Drehtür')).toBe('Drehtür');
+  });
+  it('erkennt Typ aus deutschem Bauteilnamen', () => {
+    expect(kindFromName('Zarge links Fach 1 Lade 1')).toBe('Ladenseite');
+    expect(kindFromName('Ladenfront Fach 2 Lade 3')).toBe('Ladenfront');
+    expect(kindFromName('Drehtür Flügel unten')).toBe('Tür');
+    expect(kindFromName('Vollauszug li Fach 1 Lade 1')).toBe('Beschlag');
+    expect(kindFromName('Stellfuss 07')).toBe('Beschlag');
+    expect(kindFromName('Korpusboden Fach 3')).toBe('Boden');
+    expect(kindFromName('Fachboden S32 oben Fach 3')).toBe('Fachboden');
+    expect(kindFromName('Ladenboden Fach 1 Lade 2')).toBe('Ladenboden');
   });
 });

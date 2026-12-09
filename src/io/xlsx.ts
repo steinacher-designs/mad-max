@@ -40,6 +40,18 @@ function sheet(wb: ExcelJS.Workbook, name: string, cols: { header: string; key: 
   return ws;
 }
 
+/** Beschlagsteile aus dem 3D-Import (z. B. Vollauszüge, Stellfüße) nach Bezeichnung zusammengefasst */
+function importedHardware(prj: Project) {
+  const m = new Map<string, { name: string; qty: number; pos: number[] }>();
+  for (const p of prj.parts) {
+    if (p.kind !== 'Beschlag' && p.kind !== 'Metallteil') continue;
+    const key = p.name.replace(/\s*(\d+|li|re|links|rechts|z\d+)\b/gi, '').replace(/\s+(Fach|Lade).*$/i, '').trim() || p.name;
+    const e = m.get(key) ?? { name: key, qty: 0, pos: [] };
+    e.qty += p.qty; e.pos.push(p.pos); m.set(key, e);
+  }
+  return [...m.values()].map(e => ({ name: e.name, type: 'aus 3D-Modell', man: '—', art: '—', part: `Pos. ${e.pos.slice(0, 8).join(', ')}${e.pos.length > 8 ? ' …' : ''}`, qty: e.qty, ops: 0, st: 'Geometrie importiert' }));
+}
+
 export async function buildWorkbook(prj: Project, runs: MaterialRun[]): Promise<ArrayBuffer> {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'madmax'; wb.created = new Date();
@@ -75,7 +87,8 @@ export async function buildWorkbook(prj: Project, runs: MaterialRun[]): Promise<
   sheet(wb, 'Kantenbedarf', [{ header: 'Pos.', key: 'pos', width: 6 }, { header: 'Bauteil', key: 'name', width: 24 }, { header: 'Kante', key: 'edge', width: 8 }, { header: 'Art', key: 'type', width: 18 }, { header: 'Material', key: 'material', width: 30 }, { header: 'Stärke', key: 't', width: 8, fmt: mm }, { header: 'Länge lfm (inkl. 40 mm)', key: 'len', width: 14, fmt: '0.00' }, { header: 'Stk.', key: 'qty', width: 6 }], edgeRows, ['len']);
   const byId = new Map(prj.parts.map(p => [p.id, p]));
   sheet(wb, 'Beschlagsliste', [{ header: 'Beschlag', key: 'name', width: 36 }, { header: 'Typ', key: 'type', width: 18 }, { header: 'Hersteller', key: 'man', width: 14 }, { header: 'Art.-Nr.', key: 'art', width: 14 }, { header: 'Bauteil', key: 'part', width: 26 }, { header: 'Stk.', key: 'qty', width: 6 }, { header: 'Bohrungen', key: 'ops', width: 10 }, { header: 'Status', key: 'st', width: 22 }],
-    prj.hardware.map(h => ({ name: h.name, type: h.type, man: h.manufacturer ?? '—', art: h.articleNo ?? '—', part: `${byId.get(h.partId)?.pos}. ${byId.get(h.partId)?.name}`, qty: h.qty, ops: h.opIds.length, st: h.verified ? 'verifiziert' : 'Vorlage – nicht verifiziert' })), ['qty']);
+    [...prj.hardware.map(h => ({ name: h.name, type: h.type, man: h.manufacturer ?? '—', art: h.articleNo ?? '—', part: `${byId.get(h.partId)?.pos}. ${byId.get(h.partId)?.name}`, qty: h.qty, ops: h.opIds.length, st: h.verified ? 'verifiziert' : 'Vorlage – nicht verifiziert' })),
+     ...importedHardware(prj)], ['qty']);
   sheet(wb, 'Verbindungsmittel', [{ header: 'Verbindung', key: 'type', width: 18 }, { header: 'Teil A (Fläche)', key: 'a', width: 26 }, { header: 'Teil B (Kante)', key: 'b', width: 26 }, { header: 'Anzahl', key: 'n', width: 8 }, { header: 'Ø / Stärke', key: 'd', width: 10 }, { header: 'Länge', key: 'l', width: 8 }, { header: 'Tiefe A', key: 'da', width: 8 }, { header: 'Tiefe B', key: 'db', width: 8 }, { header: 'Leim', key: 'glue', width: 10 }, { header: 'Produktionsfähig', key: 'ready', width: 14 }],
     prj.joints.map(j => ({ type: j.type, a: `${byId.get(j.partA)?.pos}. ${byId.get(j.partA)?.name}`, b: `${byId.get(j.partB)?.pos}. ${byId.get(j.partB)?.name}`, n: j.params.count, d: j.params.diameter, l: j.params.length, da: j.params.depthA, db: j.params.depthB, glue: j.params.glue, ready: j.productionReady ? 'ja' : 'nein' })), ['n']);
   const progs = buildAllPrograms(prj);

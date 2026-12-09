@@ -333,6 +333,7 @@ function MultiSelection({ parts }: { parts: Part[] }) {
       </div>
       {!ro && <div className="row" style={{ marginTop: 8, flexWrap: 'nowrap' }}><input className="field" placeholder="Baugruppe" value={group} onChange={e => setGroup(e.target.value)} /><button className="btn sm" disabled={!group} onClick={() => edit(x => { for (const p of x.parts) if (parts.some(q => q.id === p.id)) p.group = group; }, 'Gruppiert')}>Gruppieren</button></div>}
       <div className="row" style={{ marginTop: 8 }}><Sel value={'' as any} options={[{ v: '' as any, l: 'Status setzen …' }, ...PART_STATUSES.map(v => ({ v, l: v }))]} onChange={v => v && s.progress(parts.map(p => p.id), v)} /></div>
+      {!ro && <div className="row" style={{ marginTop: 8 }}><Sel value={'' as any} options={[{ v: '' as any, l: 'Trägermaterial zuweisen …' }, ...s.project.materials.filter(m => m.category === 'Holzwerkstoff' || m.category === 'Massivholz').map(m => ({ v: m.id as any, l: m.name }))]} onChange={v => { if (!v) return; edit(x => { for (const p of x.parts) if (parts.some(q => q.id === p.id)) { p.layers = [{ id: uid('ly'), role: 'Träger', materialId: v as string, thickness: p.thickness, side: 'core' }]; if (p.status === 'Nicht definiert') p.status = 'Material definiert'; } }, 'Material zugewiesen'); s.notify(`Material für ${parts.length} Teile zugewiesen.`); }} /></div>}
     </div>
   </div>;
 }
@@ -345,7 +346,7 @@ function ProjectSummary() {
     <div className="sec"><h4>Projekt</h4>
       <div className="kv"><label>Bauteile</label><span className="ro">{prj.parts.reduce((s, p) => s + p.qty, 0)}</span>
         <label>Verbindungen</label><span className="ro">{prj.joints.length}</span>
-        <label>Beschläge</label><span className="ro">{prj.hardware.reduce((s, h) => s + h.qty, 0)}</span>
+        <label>Beschläge</label><span className="ro">{prj.hardware.reduce((s, h) => s + h.qty, 0) + prj.parts.filter(p => p.kind === 'Beschlag').reduce((s, p) => s + p.qty, 0)}</span>
         <label>Bearbeitungen</label><span className="ro">{prj.parts.reduce((s, p) => s + p.ops.length, 0)}</span></div>
     </div>
     <div className="sec"><h4>Materialbedarf (inkl. Zugaben, ohne Verschnitt)</h4>

@@ -10,7 +10,7 @@ import { PlansView } from './views/PlansView';
 import { AssemblyView } from './views/AssemblyView';
 import { Icon, Sel } from './ui/common';
 import { checkProject } from './core/checks';
-import { sampleProject, emptyProject, rebuildOps, renumber } from './core/project';
+import { sampleProject, emptyProject, rebuildOps, renumber, detectInsertGrooves } from './core/project';
 import { verkaufspultProject } from './core/verkaufspult';
 import { saveProjectFile, loadProjectFile, download, pickFile } from './io/files';
 import { importFile, IMPORT_FORMATS } from './io/import';
@@ -20,7 +20,7 @@ import { camZip, cutPlanPdf } from './io/exports';
 
 const VIEWS: View[] = ['Projekt', '3D-Modell', 'Konstruktion', 'Werkpläne', 'Zuschnitt', 'CNC', 'Montage'];
 export const isDesktop = () => !!(window as any).madmaxDesktop;
-export const APP_VERSION = '0.3.0';
+export const APP_VERSION = '0.4.0';
 
 export default function App() {
   const s = useStore();
@@ -169,6 +169,8 @@ function ImportDialog({ file, onClose }: { file: File; onClose: () => void }) {
       base.original = r.original;
       base.parts.push(...r.parts);
       renumber(base); rebuildOps(base);
+      const grooves = detectInsertGrooves(base);
+      if (grooves) r.log.push(`${grooves} Nut(en) für eingeschobene Teile erkannt.`);
       base.assemblyOrder = base.parts.map(p => p.id);
       s.setProject(base, `Import ${file.name}`);
       s.set({ view: '3D-Modell', viewPreset: { name: 'iso', n: s.viewPreset.n + 1 } });

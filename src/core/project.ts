@@ -1,7 +1,8 @@
 import type { Project, Part, Edge, EdgeKey, Layer, Frame, Vec3, Joint, JointType, Hardware, HardwareType, PartKind, MachineProfile } from './types';
 import { DEFAULT_MATERIALS } from './library';
 import { uid, cross } from './geom';
-import { generateJointOps, JOINT_DEFAULTS, orderPair } from './joints';
+import { generateJointOps, JOINT_DEFAULTS, orderPair, findPenetration } from './joints';
+import { obbIntersect, partAABB, aabbOverlapVolume } from './geom';
 import { generateHardwareOps, HARDWARE_TEMPLATES } from './hardware';
 
 export const noEdge = (): Edge => ({ type: 'keine', thickness: 0, allowance: 0, visible: false });
@@ -185,4 +186,31 @@ export function sampleProject(): Project {
   for (const part of p.parts) part.status = part.ops.length ? 'Bearbeitungen vollständig' : 'Konstruktion vollständig';
   p.versions.push({ at: new Date().toISOString(), note: 'Beispielprojekt erzeugt' });
   return p;
+}
+
+/** Erkennt eingeschobene Teile (Rückwand, Ladenboden in Nut) aus der Durchdringung und legt Nut-Verbindungen an. */
+export function detectInsertGrooves(p: Project): number {
+  const wood = p.parts.filter(x => !x.isMeshOnly && x.kind !== 'Beschlag' && x.kind !== 'Metallteil');
+  const have = new Set(p.joints.map(j => [j.partA, j.partB].sort().join('|')));
+  let n = 0;
+  for (const b of wood) {
+    if (b.thickness > 12) continue;
+    for (const a of wood) {
+      if (a === b || a.thickness <= b.thickness) continue;
+      if (have.has([a.id, b.id].sort().join('|'))) continue;
+      if (aabbOverlapVolume(partAABB(a), partAABB(b)) <= 0 || !obbIntersect(a, b, 0.1)) continue;
+      const pen = findPenetration(a, b);
+      if (!pen) continue;
+      const ext = [0, 1, 2].map(i => pen.max[i] - pen.min[i]).sort((x, y) => x - y);
+      // Nut: dünnes Teil steckt mit seiner Stärke vollständig und höchstens 16 mm tief im dickeren Teil
+      if (Math.abs(ext[0] - b.thickness) < 0.2 ? ext[1] > 16 : ext[0] > 16) continue;
+      if (Math.min(ext[0], ext[1]) > a.thickness * 0.75) continue;
+      const j = addJoint(p, 'Nut (eingeschoben)', a.id, b.id);
+      j.params.offset = 0; j.note = 'Aus Durchdringung im 3D-Modell erkannt';
+      have.add([a.id, b.id].sort().join('|'));
+      n++;
+    }
+  }
+  if (n) rebuildOps(p);
+  return n;
 }

@@ -24,9 +24,9 @@ export function ProjectView() {
     <h2>{prj.name}</h2>
     <div className="sub">{prj.client && `Kunde: ${prj.client} · `}geändert {new Date(prj.modifiedAt).toLocaleString('de-AT')}{prj.locked && ' · '}{prj.locked && <span className="pill ok"><Icon n="lock" size={11} /> zur Fertigung freigegeben</span>}</div>
     <div className="cards">
-      <div className="card"><div className="lbl">Bauteile</div><div className="big">{prj.parts.reduce((a, p) => a + p.qty, 0)}</div></div>
+      <div className="card"><div className="lbl">Holzteile</div><div className="big">{prj.parts.filter(p => p.kind !== 'Beschlag' && p.kind !== 'Metallteil').reduce((a, p) => a + p.qty, 0)}</div></div>
       <div className="card"><div className="lbl">Verbindungen</div><div className="big">{prj.joints.length}</div></div>
-      <div className="card"><div className="lbl">Beschläge</div><div className="big">{prj.hardware.reduce((a, h) => a + h.qty, 0)}</div></div>
+      <div className="card"><div className="lbl">Beschläge</div><div className="big">{prj.hardware.reduce((a, h) => a + h.qty, 0) + prj.parts.filter(p => p.kind === 'Beschlag').reduce((a, p) => a + p.qty, 0)}</div></div>
       <div className="card"><div className="lbl">Bearbeitungen</div><div className="big">{prj.parts.reduce((a, p) => a + p.ops.length, 0)}</div></div>
       <div className="card"><div className="lbl">Prüfung</div><div className="big" style={{ color: counts.Fehler ? 'var(--err)' : 'var(--ok)' }}>{counts.Fehler ? `${counts.Fehler} Fehler` : 'ohne Fehler'}</div></div>
       <div className="card"><div className="lbl">Fortschritt</div><div className="big">{Math.round(prj.parts.filter(p => PART_STATUSES.indexOf(p.status) > done).length / total * 100)} %</div><div className="progress"><i style={{ width: `${prj.parts.filter(p => PART_STATUSES.indexOf(p.status) > done).length / total * 100}%` }} /></div></div>
@@ -43,6 +43,8 @@ export function ProjectView() {
       </div>)}
       {!issues.length && <div className="empty">Keine Auffälligkeiten.</div>}
     </div>
+
+    <ThicknessMaterials />
 
     <h3>Fertigungsstatus</h3>
     <div className="issues">
@@ -105,4 +107,42 @@ export function ProjectView() {
       {[...prj.versions].reverse().slice(0, 100).map((v, i) => <div key={i} className="issue" style={{ cursor: 'default' }}><span className="cat">{new Date(v.at).toLocaleString('de-AT')}</span><span>{v.note}</span></div>)}
     </div>
   </div>;
+}
+
+/** Schnellzuweisung: Trägermaterial für alle Holzteile einer Stärke */
+function ThicknessMaterials() {
+  const prj = useStore(s => s.project);
+  const s = useStore();
+  const ro = s.workshop || prj.locked;
+  const groups = new Map<number, typeof prj.parts>();
+  for (const p of prj.parts) { if (p.isMeshOnly || p.kind === 'Beschlag' || p.kind === 'Metallteil') continue; const t = Math.round(p.thickness * 10) / 10; if (!groups.has(t)) groups.set(t, []); groups.get(t)!.push(p); }
+  if (!groups.size) return null;
+  const boards = prj.materials.filter(m => m.category === 'Holzwerkstoff' || m.category === 'Massivholz');
+  const assign = (t: number, matId: string, onlyMissing: boolean) => s.edit(x => {
+    for (const p of x.parts) {
+      if (p.kind === 'Beschlag' || p.kind === 'Metallteil' || Math.round(p.thickness * 10) / 10 !== t) continue;
+      const has = p.layers.some(l => l.role === 'Träger');
+      if (onlyMissing && has) continue;
+      p.layers = [{ id: 'ly_' + Math.random().toString(36).slice(2, 9), role: 'Träger', materialId: matId, thickness: p.thickness, side: 'core' }];
+      if (p.status === 'Nicht definiert') p.status = 'Material definiert';
+    }
+  }, `Material für ${t} mm zugewiesen`);
+  return <>
+    <h3>Material nach Plattenstärke zuweisen</h3>
+    <div className="issues">
+      {[...groups].sort((a, b) => b[0] - a[0]).map(([t, list]) => {
+        const missing = list.filter(p => !p.layers.some(l => l.role === 'Träger')).length;
+        const used = [...new Set(list.flatMap(p => p.layers.filter(l => l.role === 'Träger').map(l => prj.materials.find(m => m.id === l.materialId)?.name ?? l.materialId)))];
+        return <div key={t} className="issue" style={{ cursor: 'default', alignItems: 'center' }}>
+          <span className="cat"><b>{String(t).replace('.', ',')} mm</b> · {list.length} Teile</span>
+          <span style={{ flex: 1 }}>{used.length ? used.join(', ') : '—'}{missing ? <span className="pill err" style={{ marginLeft: 8 }}>{missing} ohne Material</span> : <span className="pill ok" style={{ marginLeft: 8 }}>vollständig</span>}</span>
+          {!ro && <select className="field" style={{ width: 280 }} value="" onChange={e => { if (e.target.value) { assign(t, e.target.value, missing > 0 && missing < list.length && confirm('Nur Teile ohne Material belegen? (Abbrechen = alle Teile dieser Stärke überschreiben)')); s.notify(`Material für alle ${t}-mm-Teile zugewiesen.`); } }}>
+            <option value="">Material zuweisen …</option>
+            {boards.map(m => <option key={m.id} value={m.id}>{m.name}{m.thickness && Math.abs(m.thickness - t) > 0.5 ? ` (Bibliothek ${m.thickness} mm)` : ''}</option>)}
+          </select>}
+        </div>;
+      })}
+    </div>
+    <p className="hint">Weist allen Holzteilen einer Stärke ein Trägermaterial zu. Danach lassen sich einzelne Teile (Furnier, Kanten) im Bauteil-Inspektor verfeinern.</p>
+  </>;
 }

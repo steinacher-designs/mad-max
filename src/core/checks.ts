@@ -1,6 +1,6 @@
 import type { Project, Part, DrillOp, Face } from './types';
 import { partAABB, aabbOverlapVolume, faceDepthExtent, obbIntersect, isWorldAligned } from './geom';
-import { layerMismatch } from './measures';
+import { layerMismatch, isNonWoodPart } from './measures';
 import { JOINT_DEFAULTS, generateJointOps } from './joints';
 
 export type Severity = 'Fehler' | 'Warnung' | 'Hinweis';
@@ -39,9 +39,10 @@ export function checkProject(p: Project): Issue[] {
   const issues: Issue[] = [];
   const mats = new Map(p.materials.map(m => [m.id, m]));
   const parts = p.parts.filter(x => !x.isMeshOnly);
+  const woodParts = parts.filter(x => !isNonWoodPart(x));
   for (const m of p.parts.filter(x => x.isMeshOnly)) issues.push({ severity: 'Warnung', category: 'Import', message: `${m.name}: importiertes Netz noch nicht als Bauteil definiert.`, partId: m.id });
 
-  for (const x of parts) {
+  for (const x of woodParts) {
     const tag = `Pos. ${x.pos} ${x.name}`;
     const carrier = x.layers.find(l => l.role === 'Träger');
     if (!carrier) issues.push({ severity: 'Fehler', category: 'Material', message: `${tag}: kein Trägermaterial definiert.`, partId: x.id });
@@ -92,8 +93,18 @@ export function checkProject(p: Project): Issue[] {
 
   // Kollisionen (außer eingeschobene Nutteile)
   const grooved = new Set(p.joints.filter(j => j.type === 'Nut (eingeschoben)').map(j => [j.partA, j.partB].sort().join('|')));
-  const boxes = parts.map(x => ({ x, b: partAABB(x) }));
+  const boxes = woodParts.map(x => ({ x, b: partAABB(x) }));
+  const grooveHosts = new Set(p.joints.filter(j => j.type === 'Nut (eingeschoben)').map(j => j.partA));
+  const approx = (x: Part) => {
+    if (x.outline || x.freeformMeshId) return true;
+    if (!x.volume) return false;
+    const dev = Math.abs(x.volume - x.length * x.width * x.thickness) / (x.length * x.width * x.thickness);
+    return dev > (grooveHosts.has(x.id) ? 0.03 : 0.003); // Nuten im Modell erklären kleine Abweichungen
+  };
+  const approxCount = woodParts.filter(approx).length;
+  if (approxCount) issues.push({ severity: 'Hinweis', category: 'Kollision', message: `${approxCount} Kontur-/Freiform-/Gehrungsteil(e): Kollisionsprüfung nur für Quaderteile – diese Teile bitte im 3D-Modell sichtprüfen.` });
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    if (approx(boxes[i].x) || approx(boxes[j].x)) continue;
     const bothAligned = isWorldAligned(boxes[i].x.frame) && isWorldAligned(boxes[j].x.frame);
     const v = bothAligned ? aabbOverlapVolume(boxes[i].b, boxes[j].b) : (aabbOverlapVolume(boxes[i].b, boxes[j].b) > 0 && obbIntersect(boxes[i].x, boxes[j].x, 0.3) ? 1001 : 0);
     if (v > 1) {

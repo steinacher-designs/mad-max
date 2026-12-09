@@ -15,9 +15,9 @@
 </p>
 
 <p align="center">
-<img alt="Version" src="https://img.shields.io/badge/version-0.3.0-111">
+<img alt="Version" src="https://img.shields.io/badge/version-0.4.0-111">
 <img alt="Status" src="https://img.shields.io/badge/status-in%20Entwicklung-b5562b">
-<img alt="Tests" src="https://img.shields.io/badge/tests-46%20bestanden-2f7d4f">
+<img alt="Tests" src="https://img.shields.io/badge/tests-48%20bestanden-2f7d4f">
 <img alt="Plattform" src="https://img.shields.io/badge/Windows%2010%2F11-Desktop-555">
 <img alt="Offline" src="https://img.shields.io/badge/offline-ja-555">
 </p>

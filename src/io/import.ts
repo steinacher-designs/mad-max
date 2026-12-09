@@ -44,6 +44,35 @@ function fromObject3D(root: THREE.Object3D): ImportedMesh[] {
   return out;
 }
 
+/** UTF-8-Namen, die als Latin-1 gelesen wurden („FlÃ¼gel“ → „Flügel“), reparieren */
+export function fixText(t: string): string {
+  if (!/[ÃÂ][\u0080-\u00ff]/.test(t)) return t;
+  try { return decodeURIComponent(escape(t)); } catch { return t; }
+}
+
+/** Bauteiltyp aus dem Namen (deutsche Tischlerbegriffe) */
+export function kindFromName(name: string): PartKind | null {
+  const n = name.toLowerCase();
+  const has = (...w: string[]) => w.some(x => n.includes(x));
+  if (has('stellfuß', 'stellfuss', 'verstellfuß', 'vollauszug', 'auszug', 'führung', 'scharnier', 'topfband', 'kabeldurchlass', 'abdeckring', 'griff', 'bodenträger', 'schloss', 'magnet', 'beschlag', 'schraube', 'dübel', 'verbinder')) return 'Beschlag';
+  if (has('metall', 'stahl', 'alu')) return 'Metallteil';
+  if (has('zarge')) return 'Ladenseite';
+  if (has('ladenboden')) return 'Ladenboden';
+  if (has('vorderstück', 'vorderstueck') || (has('rückwand', 'rueckwand') && has('lade'))) return 'Ladenrückwand';
+  if (has('ladenfront', 'schubladenfront', 'schubkastenfront')) return 'Ladenfront';
+  if (has('tür', 'tuer', 'klappe')) return 'Tür';
+  if (has('front', 'blende') && !has('sockel')) return 'Front';
+  if (has('sockel')) return 'Sockel';
+  if (has('fachboden', 'einlegeboden')) return 'Fachboden';
+  if (has('deckel', 'oberboden')) return 'Deckel';
+  if (has('boden')) return 'Boden';
+  if (has('rückwand', 'rueckwand')) return 'Rückwand';
+  if (has('seite', 'wand', 'wange')) return 'Seitenwand';
+  if (has('arbeitsplatte', 'abdeckplatte', 'platte')) return 'Platte';
+  if (has('rahmen', 'leiste')) return 'Rahmen';
+  return null;
+}
+
 let occtFactory: (() => Promise<any>) | null = null;
 /** Für Tests/Desktop: eigene Open-CASCADE-Instanz setzen */
 export function setOcctFactory(f: () => Promise<any>) { occtFactory = f; }
@@ -67,7 +96,7 @@ async function loadOcct(buf: ArrayBuffer, kind: 'step' | 'iges', log: string[]):
     const flat: number[] = [];
     for (const k of idx) flat.push(p[k * 3], p[k * 3 + 1], p[k * 3 + 2]);
     const c = m.color ? '#' + new THREE.Color(m.color[0], m.color[1], m.color[2]).getHexString() : undefined;
-    return { id: uid('mesh'), name: m.name || names.get(i) || `Körper ${i + 1}`, color: c, layer: names.get(i), positions: flat };
+    return { id: uid('mesh'), name: fixText(m.name || names.get(i) || `Körper ${i + 1}`), color: c, layer: names.get(i) ? fixText(names.get(i)!) : undefined, positions: flat };
   });
 }
 
@@ -165,11 +194,19 @@ export function recognize(meshes: ImportedMesh[], all: { min: number[]; max: num
     const { min, max } = worldBox(m.positions);
     const ti = dominant(obb.frame.z), li = dominant(obb.frame.x);
     const base = { name: m.name, group: m.layer ?? 'Import', L, W, T, origin: obb.frame.origin, x: obb.frame.x, y: obb.frame.y, layers: [] as Part['layers'], grain: 'length' as const };
-    const finish = (part: Part, notes: string) => { part.frame.z = obb.frame.z; part.kindConfirmed = false; part.sourceMeshId = m.id; part.status = 'Nicht definiert'; part.notes = notes; parts.push(part); };
+    const byName = kindFromName(m.name);
+    const finish = (part: Part, notes: string) => {
+      part.frame.z = obb.frame.z; part.sourceMeshId = m.id; part.status = 'Nicht definiert';
+      if (byName) { part.kind = byName; part.kindConfirmed = true; } else part.kindConfirmed = false;
+      if (byName === 'Beschlag' || byName === 'Metallteil') { part.notes = `${byName} aus Import – nicht im Holzzuschnitt.`; part.grain = 'none'; }
+      else part.notes = notes + (byName ? ' Typ aus Bauteilname übernommen.' : '');
+      parts.push(part);
+    };
     if (boxVol > 0 && Math.abs(vol - boxVol) / boxVol < 0.02) {
       const part = makePart(++pos, { ...base, kind: classify(ti, li, min, max, all, T) });
       part.meshVerified = true;
-      finish(part, 'Aus Import erkannt (Quader) – Typ bitte bestätigen.');
+      if (Math.abs(vol - boxVol) / boxVol > 0.003) part.volume = vol; // annähernd Quader (z. B. Gehrung, Bohrungen)
+      finish(part, 'Aus Import erkannt (Quader).');
       continue;
     }
     const prism = T <= 80 ? detectPrism(local, obb.T, Math.max(0.05, obb.T * 0.002)) : null;

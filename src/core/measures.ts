@@ -24,6 +24,9 @@ export function carrierThickness(layers: Layer[]): number {
   return layers.filter(l => l.role === 'Träger').reduce((s, l) => s + l.thickness, 0);
 }
 
+/** Beschlags- und Metallteile aus dem Import: nicht im Holzzuschnitt, kein Trägermaterial nötig */
+export function isNonWoodPart(p: Pick<Part, 'kind'>): boolean { return p.kind === 'Beschlag' || p.kind === 'Metallteil'; }
+
 export function computeMeasures(p: Part): PartMeasures {
   const e = p.edges;
   const finish = { length: p.length, width: p.width, thickness: p.thickness };
@@ -86,7 +89,7 @@ export function materialNeeds(parts: Part[], mats: Map<string, Material>): Mater
     return acc.get(key)!;
   };
   for (const p of parts) {
-    if (p.isMeshOnly) continue;
+    if (p.isMeshOnly || isNonWoodPart(p)) continue;
     const m = computeMeasures(p);
     for (const l of p.layers) {
       const mat = mats.get(l.materialId);

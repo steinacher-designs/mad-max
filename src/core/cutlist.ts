@@ -1,5 +1,5 @@
 import type { Project, Part, EdgeKey, Material } from './types';
-import { computeMeasures, identityKey, areaM2, volumeM3, partWeightKg } from './measures';
+import { computeMeasures, identityKey, areaM2, volumeM3, partWeightKg, isNonWoodPart } from './measures';
 import type { CutItem, SheetDef, OptimizeResult, LinearItem } from './optimize';
 import { optimizePanelSaw, optimizeNesting, optimizeLinear } from './optimize';
 import { buildCamProgram } from './cam';
@@ -20,7 +20,7 @@ const edgeLabel = (p: Part, k: EdgeKey, mats: Map<string, Material>) => {
 export function buildCutRows(prj: Project, merge = true): CutRow[] {
   const mats = new Map(prj.materials.map(m => [m.id, m]));
   const groups = new Map<string, Part[]>();
-  for (const p of prj.parts.filter(x => !x.isMeshOnly)) {
+  for (const p of prj.parts.filter(x => !x.isMeshOnly && !isNonWoodPart(x))) {
     const k = merge ? identityKey(p) + '|' + p.layers.map(l => l.materialId).join() : p.id;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(p);
@@ -55,7 +55,7 @@ export interface MaterialRun { materialId: string; thickness: number; material?:
 export function buildCutItems(prj: Project): Map<string, CutItem[]> {
   const mats = new Map(prj.materials.map(m => [m.id, m]));
   const out = new Map<string, CutItem[]>();
-  for (const p of prj.parts.filter(x => !x.isMeshOnly)) {
+  for (const p of prj.parts.filter(x => !x.isMeshOnly && !isNonWoodPart(x))) {
     const carrier = p.layers.find(l => l.role === 'Träger');
     if (!carrier) continue;
     const mat = mats.get(carrier.materialId);

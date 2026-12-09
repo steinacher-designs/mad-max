@@ -68,6 +68,26 @@ export function computeOBB(positions: number[]): OBB {
     const ang = 0.5 * Math.atan2(2 * sxy, sxx - syy);
     const u = snap(norm([u0[0] * Math.cos(ang) + v0[0] * Math.sin(ang), u0[1] * Math.cos(ang) + v0[1] * Math.sin(ang), u0[2] * Math.cos(ang) + v0[2] * Math.sin(ang)]));
     candidates.push(orthonormalize(u, cross(zN, u)));
+    // exakte Kantenrichtungen der Dreiecke in dieser Ebene (Rechteckkanten → exakter Quader)
+    const dirs: { d: Vec3; l: number }[] = [];
+    for (let i = 0; i + 8 < positions.length; i += 9) {
+      const a = pts[i / 3], b = pts[i / 3 + 1], c = pts[i / 3 + 2];
+      const nn = norm(cross(sub(b, a), sub(c, a)));
+      if (Math.abs(Math.abs(dot(nn, zN)) - 1) > 1e-4) continue;
+      for (const [p0, p1] of [[a, b], [b, c], [c, a]] as [Vec3, Vec3][]) {
+        const e = sub(p1, p0); const l = len(e); if (l < 1e-6) continue;
+        dirs.push({ d: norm(e), l });
+      }
+    }
+    dirs.sort((x, y) => y.l - x.l);
+    const seen: Vec3[] = [];
+    for (const { d } of dirs) {
+      if (seen.length >= 12) break;
+      if (seen.some(q => Math.abs(dot(q, d)) > 0.99999 || Math.abs(dot(q, d)) < 1e-5)) continue;
+      seen.push(d);
+      const ud = snap(d);
+      candidates.push(orthonormalize(ud, cross(zN, ud)));
+    }
     // zusätzlich: Kanten der Kontur parallel (Drehung in 5°-Schritten, feinste Wahl)
     for (let deg = 0; deg < 90; deg += 5) {
       const r = deg * Math.PI / 180;
