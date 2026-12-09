@@ -302,14 +302,15 @@ function SceneContent() {
     {visibleParts.map(p => {
       const carrier = p.layers.find(l => l.role === 'Deckfurnier') ?? p.layers.find(l => l.role === 'Träger');
       const mat = carrier ? mats.get(carrier.materialId) : undefined;
-      const color = p.kind === 'Beschlag' || p.kind === 'Metallteil' ? '#9aa0a6' : mat?.color ?? '#dcd8d0';
+      const isHw = p.kind === 'Beschlag' || p.kind === 'Metallteil';
+      const color = isHw ? '#9aa0a6' : mat?.color ?? '#d9b98c'; // ohne Material: neutrale Holzoptik
       const o0 = offsets.get(p.id);
       let off = o0 ? new THREE.Vector3(...o0) : undefined;
       if (step !== null && order[step] === p.id && anim < 1) {
         const k = (1 - anim) ** 2;
         off = new THREE.Vector3(0, -300 * k, 500 * k).add(off ?? new THREE.Vector3());
       }
-      const tex = woodTexture(color, !!mat?.grain && p.grain !== 'none', p.grain === 'width');
+      const tex = woodTexture(color, !isHw && (mat ? !!mat.grain : true) && p.grain !== 'none', p.grain === 'width');
       return <PartMesh key={p.id} part={p} offset={off} selected={selection.includes(p.id)} colliding={!!collisions?.has(p.id)} color={color} texture={tex} />;
     })}
     <MeshOnlyParts />

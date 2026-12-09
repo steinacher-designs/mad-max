@@ -31,6 +31,7 @@ export const DEFAULT_MATERIALS: Material[] = [
   board('osb18', 'OSB 18 mm', 'OSB', '#c9a46a', 600, 18, false, [2500, 1250]),
   board('mpx18', 'Multiplex Birke 18 mm', 'Multiplex', '#e3cfa5', 680, 18, true, [2500, 1250]),
   board('mpx12', 'Multiplex Birke 12 mm', 'Multiplex', '#e3cfa5', 680, 12, true, [2500, 1250]),
+  board('sph5', 'Sperrholz Birke 5 mm', 'Sperrholz', '#e8d4ac', 650, 5, true, [2500, 1250]),
   board('sph10', 'Sperrholz Pappel 10 mm', 'Sperrholz', '#e6d7b0', 450, 10, true, [2500, 1250]),
   board('tip19', 'Tischlerplatte 19 mm', 'Tischlerplatte', '#d9c39a', 480, 19, true, [5100, 2050]),
   board('3s19', 'Dreischichtplatte Fichte 19 mm', 'Dreischichtplatte', '#e8d3a2', 470, 19, true, [5000, 2050]),
