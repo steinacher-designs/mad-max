@@ -6,7 +6,7 @@ const Viewer3D = lazy(() => import('./Viewer3D').then(m => ({ default: m.Viewer3
 
 export function Viewport({ compact = false }: { compact?: boolean }) {
   const s = useStore();
-  const presets: [string, string][] = [['iso', 'Iso'], ['vorne', 'Vorne'], ['links', 'Links'], ['rechts', 'Rechts'], ['oben', 'Oben'], ['hinten', 'Hinten']];
+  const presets: [string, string][] = [['iso', 'Iso'], ['vorne', 'Vorne'], ['links', 'Links'], ['rechts', 'Rechts'], ['oben', 'Oben'], ['unten', 'Unten'], ['hinten', 'Hinten']];
   const modes: [RenderMode, string][] = [['material', 'Material'], ['schattiert', 'Schattiert'], ['kanten', 'Kanten'], ['draht', 'Draht']];
   const shot = () => {
     const c = document.querySelector('.viewport canvas') as HTMLCanvasElement | null;

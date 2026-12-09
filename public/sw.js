@@ -1,5 +1,5 @@
 // madmax Service Worker – Netzwerk zuerst (immer neueste Version), Cache nur als Offline-Rückfall
-const CACHE = 'madmax-v0.4.1b';
+const CACHE = 'madmax-v0.4.1c';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

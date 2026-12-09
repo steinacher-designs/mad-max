@@ -158,6 +158,23 @@ function PartMesh({ part, offset, selected, colliding, color, texture }: { part:
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k);
       return g;
     }
+    // Gehrung an den Stirnenden (Kante links/rechts): Querschnitt im Grundriss (x, z) als Trapez, entlang y extrudiert
+    const gl = part.edges.left.type === 'Gehrung', gr = part.edges.right.type === 'Gehrung';
+    if (gl || gr) {
+      const T = part.thickness, L = part.length;
+      const off = (deg?: number) => (deg && Math.abs(deg - 90) > 1e-6 ? T / Math.tan((deg * Math.PI) / 180) : 0);
+      const oL = gl ? off(part.edges.left.chamferAngle) : 0, oR = gr ? off(part.edges.right.chamferAngle) : 0;
+      const s0 = Math.max(0, -oL); // Verschiebung, falls die Innenseite über die Außenseite hinausragt
+      const outerL = L - s0 - Math.max(0, -oR);
+      const pts: [number, number][] = [[s0, 0], [s0 + outerL, 0], [s0 + outerL - oR, T], [s0 + oL, T]];
+      const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)));
+      const g = new THREE.ExtrudeGeometry(shape, { depth: part.width, bevelEnabled: false });
+      // (x, z, Extrusion) → (x, y = Extrusion, z)
+      g.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1));
+      g.computeVertexNormals();
+      const uv = g.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / TILE_MM, uv.getY(i) / TILE_MM);
+      return g;
+    }
     if (part.freeformMeshId) {
       const m = original?.meshes.find(mm => mm.id === part.freeformMeshId);
       if (!m) return null;
@@ -169,7 +186,7 @@ function PartMesh({ part, offset, selected, colliding, color, texture }: { part:
       return g;
     }
     return null;
-  }, [part.outline, part.holes, part.freeformMeshId, part.frame, part.thickness, original]);
+  }, [part.outline, part.holes, part.freeformMeshId, part.frame, part.thickness, part.length, part.width, part.edges.left, part.edges.right, original]);
   const mode = s.renderMode;
   const opacity = s.opacity < 1 ? s.opacity : 1;
   // Konturplatten: umlaufende Kante (edges.front) färbt die Seitenflächen
@@ -288,7 +305,7 @@ function CameraRig({ bounds }: { bounds: { min: number[]; max: number[] } | null
     const c = new THREE.Vector3((bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2, (bounds.min[2] + bounds.max[2]) / 2);
     const r = Math.max(bounds.max[0] - bounds.min[0], bounds.max[1] - bounds.min[1], bounds.max[2] - bounds.min[2]);
     const d = r * 2.4;
-    const dirs: Record<string, [number, number, number]> = { iso: [0.9, -1.4, 0.9], vorne: [0, -1, 0], hinten: [0, 1, 0], links: [-1, 0, 0], rechts: [1, 0, 0], oben: [0, -0.001, 1], axo: [1, -1, 1] };
+    const dirs: Record<string, [number, number, number]> = { iso: [0.9, -1.4, 0.9], vorne: [0, -1, 0], hinten: [0, 1, 0], links: [-1, 0, 0], rechts: [1, 0, 0], oben: [0, -0.001, 1], unten: [0.25, -0.35, -1], axo: [1, -1, 1] };
     const v = new THREE.Vector3(...(dirs[preset.name] ?? dirs.iso)).normalize().multiplyScalar(d);
     camera.position.copy(c.clone().add(v));
     camera.up.set(0, 0, 1);
