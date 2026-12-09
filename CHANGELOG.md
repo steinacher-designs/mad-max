@@ -2,6 +2,14 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.4.1] – 2026-12-10
+
+### Geändert
+- Kollisionen werden nur noch mit roten Kanten markiert, die Holzoptik bleibt sichtbar
+- App lädt immer die neueste Version (Service Worker: Netzwerk zuerst)
+- Kantenprüfung nur für frei liegende Kanten; Scharniere aus dem 3D-Modell zählen
+- Maßstäbliche Holzmaserung, umlaufende Kante bei Konturplatten
+
 ## [0.4.0] – 2026-12-10
 
 ### Neu
