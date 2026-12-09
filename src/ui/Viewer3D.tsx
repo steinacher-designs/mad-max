@@ -158,12 +158,12 @@ function PartMesh({ part, offset, selected, colliding, color, texture }: { part:
         {mode === 'draht'
           ? <meshBasicMaterial color={selected ? '#111' : '#777'} wireframe clippingPlanes={clip} />
           : <meshStandardMaterial
-            color={selected ? '#f5c451' : colliding ? '#f87171' : isMeshOnly ? '#bdbdbd' : mode === 'material' ? '#ffffff' : color}
-            map={mode === 'material' && !selected && !colliding && !isMeshOnly && !part.freeformMeshId ? texture : undefined}
+            color={selected ? '#f5c451' : isMeshOnly ? '#bdbdbd' : mode === 'material' ? '#ffffff' : color}
+            map={mode === 'material' && !selected && !isMeshOnly && !part.freeformMeshId ? texture : undefined}
             roughness={0.75} metalness={0}
             transparent={opacity < 1 || isMeshOnly} opacity={isMeshOnly ? Math.min(opacity, 0.6) : opacity}
             clippingPlanes={clip} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />}
-        {(mode === 'kanten' || mode === 'material' || selected) && mode !== 'draht' && <Edges threshold={15} color={selected ? '#000' : '#2a2a2a'} lineWidth={selected ? 1.6 : 1} />}
+        {(mode === 'kanten' || mode === 'material' || selected || colliding) && mode !== 'draht' && <Edges threshold={15} color={colliding ? '#dc2626' : selected ? '#000' : '#2a2a2a'} lineWidth={colliding ? 2.5 : selected ? 1.6 : 1} />}
       </mesh>
       {mode !== 'draht' && !customGeo && <EdgeStrips part={part} />}
       {s.showOps && part.ops.map(op => <OpMesh key={op.id} part={part} op={op} />)}
