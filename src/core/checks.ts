@@ -2,6 +2,7 @@ import type { Project, Part, DrillOp, Face } from './types';
 import { partAABB, aabbOverlapVolume, faceDepthExtent, obbIntersect, isWorldAligned } from './geom';
 import { layerMismatch, isNonWoodPart } from './measures';
 import { JOINT_DEFAULTS, generateJointOps } from './joints';
+import { exposedEdges } from './exposure';
 
 export type Severity = 'Fehler' | 'Warnung' | 'Hinweis';
 export interface Issue { severity: Severity; category: string; message: string; partId?: string; jointId?: string; hardwareId?: string }
@@ -55,9 +56,9 @@ export function checkProject(p: Project): Issue[] {
     const isFront = x.kind === 'Tür' || x.kind === 'Ladenfront' || x.kind === 'Front';
     const m = carrier ? mats.get(carrier.materialId) : undefined;
     const needsEdge = m?.subtype === 'Rohspanplatte' || m?.subtype === 'MFB' || m?.subtype === 'Furnierte Spanplatte';
-    if (needsEdge && !x.outline && !x.freeformMeshId) {
-      const keys = isFront ? (['front', 'back', 'left', 'right'] as const) : (['front'] as const);
-      for (const k of keys) if (x.edges[k].type === 'keine' && x.kind !== 'Rückwand') issues.push({ severity: 'Warnung', category: 'Kanten', message: `${tag}: Kante „${k}“ nicht definiert (Spanplatte offen).`, partId: x.id });
+    if (needsEdge && !x.outline && !x.freeformMeshId && x.kind !== 'Rückwand') {
+      // nur frei liegende (sichtbare) Kanten brauchen eine Kante
+      for (const k of exposedEdges(x, woodParts)) if (x.edges[k].type === 'keine') issues.push({ severity: 'Warnung', category: 'Kanten', message: `${tag}: freie Kante „${({ front: 'vorne', back: 'hinten', left: 'links', right: 'rechts' } as const)[k]}“ ohne Kantenbelegung (Spanplatte offen).`, partId: x.id });
     }
     for (const o of x.ops) {
       if (o.kind === 'drill') issues.push(...checkDrill(x, o));
@@ -132,11 +133,13 @@ export function checkProject(p: Project): Issue[] {
     if (!h.verified) issues.push({ severity: 'Hinweis', category: 'Beschlag', message: `${h.name}: Vorlage, Bohrbild nicht vom Hersteller verifiziert.`, hardwareId: h.id, partId: h.partId });
   }
   for (const x of parts.filter(q => q.kind === 'Tür')) {
-    if (!p.hardware.some(h => h.partId === x.id && (h.type === 'Topfscharnier' || h.type === 'Möbelband'))) issues.push({ severity: 'Warnung', category: 'Fehlende Beschläge', message: `Pos. ${x.pos} ${x.name}: Tür ohne Scharnier.`, partId: x.id });
+    const box = partAABB(x);
+    const importedHinge = parts.some(q => q.kind === 'Beschlag' && /scharnier|topfband|band/i.test(q.name) && (() => { const b = partAABB(q); return [0, 1, 2].every(i => b.min[i] < box.max[i] + 60 && b.max[i] > box.min[i] - 60); })());
+    if (!importedHinge && !p.hardware.some(h => h.partId === x.id && (h.type === 'Topfscharnier' || h.type === 'Möbelband'))) issues.push({ severity: 'Warnung', category: 'Fehlende Beschläge', message: `Pos. ${x.pos} ${x.name}: Tür ohne Scharnier.`, partId: x.id });
   }
   // CNC
   const mach = p.machines[0];
-  if (!mach || !mach.tools.length) issues.push({ severity: 'Warnung', category: 'CNC-Konfiguration', message: 'Kein Werkzeug im Maschinenprofil hinterlegt – CNC-Export nur als Testexport.' });
+  if (!mach || !mach.tools.length) issues.push({ severity: 'Hinweis', category: 'CNC-Konfiguration', message: 'Kein Werkzeug im Maschinenprofil hinterlegt – CNC-Export nur als Testexport.' });
   if (mach) for (const x of parts) if (x.ops.length && (x.length > mach.maxX || x.width > mach.maxY)) issues.push({ severity: 'Fehler', category: 'CNC', message: `Pos. ${x.pos} ${x.name} überschreitet den Arbeitsbereich der Maschine.`, partId: x.id });
   if (!p.plans.length) issues.push({ severity: 'Hinweis', category: 'Werkpläne', message: 'Keine Werkpläne hinterlegt.' });
   return issues;

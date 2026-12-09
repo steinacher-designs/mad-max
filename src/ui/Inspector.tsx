@@ -179,7 +179,7 @@ function EdgeEditor({ p, edge, setEdge }: { p: Part; edge: EdgeKey; setEdge: (e:
         {btn('left')}<div className="plate" />{btn('right')}
         <span /> {btn('front')} <span />
       </div>
-      <p className="hint">Tipp: Werkzeug „Kante“ in der 3D-Ansicht aktivieren und die Stirnfläche direkt anklicken.</p>
+      <p className="hint">{p.outline ? 'Konturplatte: „Kante vorne“ gilt als umlaufende Kante entlang der ganzen Kontur.' : 'Tipp: Werkzeug „Kante“ in der 3D-Ansicht aktivieren und die Stirnfläche direkt anklicken.'}</p>
     </div>
     <div className="sec"><h4>Kante {EDGE_NAMES[edge]} · {f1(edge === 'front' || edge === 'back' ? p.length : p.width)} mm</h4>
       <div className="kv">

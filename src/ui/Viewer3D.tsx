@@ -9,34 +9,54 @@ import { explodeOffsets } from './explode';
 
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 
-// ---------- prozedurale Holztextur ----------
+// ---------- prozedurale Holztextur (maßstäblich: 1 Kachel ≈ 900 mm) ----------
+const TILE_MM = 900;
 const texCache = new Map<string, THREE.Texture>();
+function shade(hex: string, f: number) { const c = new THREE.Color(hex); c.offsetHSL(0, 0, f); return '#' + c.getHexString(); }
 function woodTexture(color: string, grain: boolean, rotate = false): THREE.Texture {
   const key = color + grain + rotate;
   if (texCache.has(key)) return texCache.get(key)!;
+  const S = 512;
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 256;
+  c.width = S; c.height = S;
   const g = c.getContext('2d')!;
-  g.fillStyle = color; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = color; g.fillRect(0, 0, S, S);
+  let seed = color.split('').reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7) % 233280;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
   if (grain) {
-    let seed = color.split('').reduce((a, ch) => a + ch.charCodeAt(0), 7);
-    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-    for (let i = 0; i < 70; i++) {
-      const y = rnd() * 256, a = 0.03 + rnd() * 0.07, w = 0.5 + rnd() * 2;
-      g.strokeStyle = `rgba(60,35,15,${a})`; g.lineWidth = w; g.beginPath();
-      for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x / 40 + i) * 3 * rnd());
+    // breite, weiche Farbbahnen (Lamellen/Jahrringe) + feine Poren
+    for (let i = 0; i < 14; i++) { const y = rnd() * S, h = 8 + rnd() * 40; g.fillStyle = shade(color, (rnd() - 0.5) * 0.06); g.globalAlpha = 0.5; g.fillRect(0, y, S, h); }
+    g.globalAlpha = 1;
+    for (let i = 0; i < 160; i++) {
+      const y0 = rnd() * S, amp = 1 + rnd() * 4, freq = 60 + rnd() * 140, ph = rnd() * 6;
+      g.strokeStyle = `rgba(70,40,18,${0.04 + rnd() * 0.1})`; g.lineWidth = 0.4 + rnd() * 1.4; g.beginPath();
+      for (let x = 0; x <= S; x += 6) g.lineTo(x, y0 + Math.sin(x / freq + ph) * amp + Math.sin(x / 23 + i) * 0.6);
       g.stroke();
     }
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(60,35,15,${0.05 + rnd() * 0.08})`; g.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 6, 0.8); }
   } else {
-    const d = g.getImageData(0, 0, 256, 256);
-    for (let i = 0; i < d.data.length; i += 4) { const n = (Math.random() - 0.5) * 10; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; }
+    const d = g.getImageData(0, 0, S, S);
+    for (let i = 0; i < d.data.length; i += 4) { const n = (rnd() - 0.5) * 8; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; }
     g.putImageData(d, 0, 0);
   }
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
   if (rotate) { t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; }
   texCache.set(key, t);
+  return t;
+}
+const scaledCache = new Map<string, THREE.Texture>();
+/** Textur mit Wiederholung passend zur Bauteilgröße → Maserung überall gleich groß */
+function scaledTexture(base: THREE.Texture, L: number, W: number, rotate: boolean): THREE.Texture {
+  const rx = Math.max(0.2, Math.round((L / TILE_MM) * 20) / 20), ry = Math.max(0.2, Math.round((W / TILE_MM) * 20) / 20);
+  const key = base.uuid + rx + '|' + ry;
+  if (scaledCache.has(key)) return scaledCache.get(key)!;
+  const t = base.clone();
+  t.needsUpdate = true;
+  if (rotate) t.repeat.set(ry, rx); else t.repeat.set(rx, ry);
+  scaledCache.set(key, t);
   return t;
 }
 
@@ -79,6 +99,7 @@ function OpMesh({ part, op }: { part: Part; op: Operation }) {
 }
 
 function EdgeStrips({ part }: { part: Part }) {
+  const mats = useStore(st => st.project.materials);
   const strips: JSX.Element[] = [];
   const t = 0.8;
   const map: Record<EdgeKey, { pos: [number, number, number]; size: [number, number, number] }> = {
@@ -90,7 +111,8 @@ function EdgeStrips({ part }: { part: Part }) {
   for (const k of ['front', 'back', 'left', 'right'] as EdgeKey[]) {
     const e = part.edges[k];
     if (e.type === 'keine') continue;
-    strips.push(<mesh key={k} position={map[k].pos}><boxGeometry args={map[k].size} /><meshStandardMaterial color={EDGE_COLORS[e.type] ?? '#888'} roughness={0.6} /></mesh>);
+    const col = mats.find(m => m.id === e.materialId)?.color ?? EDGE_COLORS[e.type] ?? '#888';
+    strips.push(<mesh key={k} position={map[k].pos}><boxGeometry args={map[k].size} /><meshStandardMaterial color={col} roughness={0.65} /></mesh>);
   }
   return <>{strips}</>;
 }
@@ -132,7 +154,7 @@ function PartMesh({ part, offset, selected, colliding, color, texture }: { part:
       const shape = new THREE.Shape(part.outline.map(([x, y]) => new THREE.Vector2(x, y)));
       for (const h of part.holes ?? []) shape.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
       const g = new THREE.ExtrudeGeometry(shape, { depth: part.thickness, bevelEnabled: false, curveSegments: 1 });
-      const uv = g.getAttribute('uv'); const k = 1 / Math.max(part.length, part.width, 1);
+      const uv = g.getAttribute('uv'); const k = 1 / TILE_MM;
       for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, uv.getY(i) * k);
       return g;
     }
@@ -150,6 +172,9 @@ function PartMesh({ part, offset, selected, colliding, color, texture }: { part:
   }, [part.outline, part.holes, part.freeformMeshId, part.frame, part.thickness, original]);
   const mode = s.renderMode;
   const opacity = s.opacity < 1 ? s.opacity : 1;
+  // Konturplatten: umlaufende Kante (edges.front) färbt die Seitenflächen
+  const edgeMatId = part.edges.front.type !== 'keine' ? part.edges.front.materialId : undefined;
+  const edgeColor = part.outline && part.edges.front.type !== 'keine' ? (useStore.getState().project.materials.find(m => m.id === edgeMatId)?.color ?? EDGE_COLORS[part.edges.front.type]) : undefined;
   const isMeshOnly = part.isMeshOnly;
   return (
     <group ref={groupRef} onClick={onClick} onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = 'pointer'; }} onPointerOut={() => (document.body.style.cursor = '')}>
@@ -159,10 +184,12 @@ function PartMesh({ part, offset, selected, colliding, color, texture }: { part:
           ? <meshBasicMaterial color={selected ? '#111' : '#777'} wireframe clippingPlanes={clip} />
           : <meshStandardMaterial
             color={selected ? '#f5c451' : isMeshOnly ? '#bdbdbd' : mode === 'material' ? '#ffffff' : color}
-            map={mode === 'material' && !selected && !isMeshOnly && !part.freeformMeshId ? texture : undefined}
+            map={mode === 'material' && !selected && !isMeshOnly && !part.freeformMeshId && texture ? (customGeo ? texture : scaledTexture(texture, part.length, part.width, part.grain === 'width')) : undefined}
+            attach={part.outline && edgeColor ? 'material-0' : undefined}
             roughness={0.75} metalness={0}
             transparent={opacity < 1 || isMeshOnly} opacity={isMeshOnly ? Math.min(opacity, 0.6) : opacity}
             clippingPlanes={clip} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />}
+        {part.outline && edgeColor && mode !== 'draht' && <meshStandardMaterial attach="material-1" color={selected ? '#f5c451' : edgeColor} roughness={0.7} clippingPlanes={clip} />}
         {(mode === 'kanten' || mode === 'material' || selected || colliding) && mode !== 'draht' && <Edges threshold={15} color={colliding ? '#dc2626' : selected ? '#000' : '#2a2a2a'} lineWidth={colliding ? 2.5 : selected ? 1.6 : 1} />}
       </mesh>
       {mode !== 'draht' && !customGeo && <EdgeStrips part={part} />}
