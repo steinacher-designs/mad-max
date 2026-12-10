@@ -2,6 +2,12 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.4.6] – 2026-12-10
+
+### Geändert
+- Pink-Modus: drei Glitzerebenen mit goldenen und rosa Funken, mehr funkelnde Sterne, Perlenränder, Krönchen über dem aktiven Bereich, „Prinzessinnen-Edition“
+- Kein Ruckeln: beim Drehen/Ziehen im 3D-Fenster pausiert die Deko automatisch, keine Glitzerspur beim Ziehen
+
 ## [0.4.5] – 2026-12-10
 
 ### Neu

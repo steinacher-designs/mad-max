@@ -34,7 +34,14 @@ export function PinkDeco() {
     const t = setTimeout(() => setHello(false), 2600);
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return () => clearTimeout(t);
     let last = 0, n = 0;
+    // Während man im 3D-Fenster dreht/zieht: Deko pausieren, damit nichts ruckelt
+    const down = (e: PointerEvent) => { if ((e.target as Element)?.closest?.('canvas')) document.body.classList.add('pink-busy'); };
+    const up = () => document.body.classList.remove('pink-busy');
+    window.addEventListener('pointerdown', down, { passive: true });
+    window.addEventListener('pointerup', up, { passive: true });
+    window.addEventListener('pointercancel', up, { passive: true });
     const move = (e: PointerEvent) => {
+      if (e.buttons) return;
       const now = performance.now();
       if (now - last < 70 || !box.current || box.current.childElementCount > 60) return;
       last = now;
@@ -47,9 +54,9 @@ export function PinkDeco() {
       sp.addEventListener('animationend', () => sp.remove(), { once: true });
     };
     window.addEventListener('pointermove', move, { passive: true });
-    return () => { clearTimeout(t); window.removeEventListener('pointermove', move); };
+    return () => { clearTimeout(t); window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); up(); };
   }, [on]);
-  const stars = useMemo(() => Array.from({ length: 16 }, (_, i) => ({
+  const stars = useMemo(() => Array.from({ length: 26 }, (_, i) => ({
     left: (i * 53 + 11) % 100, top: (i * 29 + 5) % 100, delay: -((i * 0.37) % 2.6), size: 8 + ((i * 11) % 18),
   })), []);
   const items = useMemo(() => Array.from({ length: 18 }, (_, i) => ({
@@ -61,10 +68,10 @@ export function PinkDeco() {
   })), []);
   if (!on) return null;
   return <div className="pinkdeco" aria-hidden ref={box}>
-    <div className="glitter" />
+    <div className="glitter" /><div className="glitter g2" /><div className="glitter g3" />
     {stars.map((st, i) => <b key={'s' + i} className="star" style={{ left: st.left + '%', top: st.top + '%', width: st.size, height: st.size, animationDelay: st.delay + 's' }} />)}
     <div className="castle">🏰</div>
-    {hello && <div className="hello">👑 Willkommen, Prinzessin! 👑</div>}
+    {hello && <div className="hello">👑 Willkommen, Prinzessin! ✨</div>}
     {items.map((it, i) => <span key={i} style={{ left: it.left + '%', animationDelay: it.delay + 's', animationDuration: it.dur + 's', fontSize: it.size }}>{it.e}</span>)}
   </div>;
 }
@@ -72,7 +79,7 @@ export function PinkDeco() {
 export function PinkToggle() {
   const on = usePink();
   return <button className={'btn pinkbtn' + (on ? ' on' : '')} onClick={() => setPink(!on)} title="Pink-Modus ein/aus (nur Optik)">
-    <span style={{ fontSize: 14, lineHeight: 1 }}>{on ? '👑' : '🌸'}</span><span className="lbl">{on ? 'Pink-Modus' : 'Pink'}</span>
+    <span style={{ fontSize: 14, lineHeight: 1 }}>{on ? '👑' : '🌸'}</span><span className="lbl">{on ? 'Prinzessin' : 'Pink'}</span>
   </button>;
 }
 
