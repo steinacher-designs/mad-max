@@ -1,6 +1,6 @@
 {
   "name": "mad-max",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "madmax – 3D-Konstruktions- und Fertigungssoftware für Tischlereien",
   "main": "electron/main.cjs",
   "scripts": {

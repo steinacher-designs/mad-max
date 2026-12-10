@@ -2,6 +2,11 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.4.3] – 2026-12-10
+
+### Neu
+- Pink-Modus 👑: Schalter oben rechts – alles pink, Glitzer, schwebende Blumen, Krönchen und Herzen (nur Optik, Projektdaten bleiben unverändert; wird im Browser gemerkt)
+
 ## [0.4.2] – 2026-12-10
 
 ### Neu

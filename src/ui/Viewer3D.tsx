@@ -6,6 +6,14 @@ import { useStore } from '../store';
 import type { Part, Operation, Face, EdgeKey, Project } from '../core/types';
 import { partAABB, unionAABB, localToWorld, worldToLocal, faceNormal } from '../core/geom';
 import { explodeOffsets } from './explode';
+import { usePink } from './pink';
+
+function ClearColor() {
+  const pink = usePink();
+  const gl = useThree(st => st.gl);
+  useEffect(() => { gl.setClearColor(pink ? '#ffe3f1' : '#f7f6f3'); }, [pink, gl]);
+  return null;
+}
 
 THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
 
@@ -385,6 +393,7 @@ export function Viewer3D() {
       camera={camMode === 'orthogonal' ? { position: [1500, -2500, 1500], zoom: 0.4, near: -1e5, far: 1e6 } : { position: [1500, -2500, 1500], fov: 35, near: 1, far: 1e6 }}
       onPointerMissed={(e) => { if (e.type === 'click') select([]); }}
       onCreated={({ gl }) => { gl.localClippingEnabled = true; gl.setClearColor('#f7f6f3'); }}>
+      <ClearColor />
       <ambientLight intensity={0.55} />
       <hemisphereLight args={['#ffffff', '#d8d2c6', 0.5]} />
       <directionalLight position={[2000, -3000, 4000]} intensity={1.1} castShadow shadow-mapSize={[2048, 2048]} />

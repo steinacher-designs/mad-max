@@ -202,3 +202,38 @@ table.grid td.n { text-align: right; font-variant-numeric: tabular-nums; white-s
   .main.montage > .panel:not(.right) .pbody { max-height: 30vh; overflow: auto; }
   .main.montage > .panel.right { order: 2; }
 }
+
+/* ───────── Pink-Modus (nur Optik) ───────── */
+body.pink {
+  --bg: #ffe6f3; --panel: #fff0f8; --line: #f7c6e0; --line2: #f0a6cf; --ink: #b0126b; --ink2: #c2407f; --ink3: #d77aa8;
+  --accent: #ec1c8c; --accent-soft: #ffd6ec; --sel: #ff7ac3;
+  background: linear-gradient(135deg, #ffe0f0 0%, #f3e3ff 50%, #ffe6f3 100%) fixed;
+}
+body.pink .topbar { background: linear-gradient(90deg, #ffd1ea, #ecd6ff, #ffd1ea); background-size: 200% 100%; animation: pinkshift 8s ease-in-out infinite; }
+body.pink .topbar, body.pink .nav, body.pink .status, body.pink .statusbar { border-color: var(--line); }
+body.pink .btn, body.pink input, body.pink select, body.pink textarea, body.pink .sec, body.pink .card, body.pink .dd, body.pink .modal, body.pink table { background-color: #fff7fb; border-color: var(--line2); border-radius: 10px; }
+body.pink .btn:hover { border-color: var(--accent); box-shadow: 0 0 0 3px #ffc4e3, 0 0 12px #ff9ad0; }
+body.pink .btn.primary, body.pink .btn.on { background: linear-gradient(135deg, #ff4fae, #c06cff); color: #fff; border-color: transparent; box-shadow: 0 2px 10px #ff7ac366; }
+body.pink .nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+body.pink .nav button.active::after { content: ' 👑'; }
+body.pink .brand::after { content: '✨👑✨'; font-size: 12px; margin-left: 2px; }
+body.pink h1, body.pink h2, body.pink h3 { background: linear-gradient(90deg, #ec1c8c, #a855f7, #ec1c8c); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: pinkshift 6s linear infinite; }
+body.pink h1::after, body.pink h2::after { content: ' 🌸'; -webkit-text-fill-color: initial; }
+body.pink ::selection { background: #ff9ad0; color: #fff; }
+.pinkbtn { margin-left: 8px; }
+.pinkbtn.on { animation: pinkpulse 2.4s ease-in-out infinite; }
+.pinkdeco { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+.pinkdeco span { position: absolute; bottom: -40px; opacity: .55; animation-name: pinkfloat; animation-timing-function: linear; animation-iteration-count: infinite; filter: drop-shadow(0 0 4px #fff); }
+.pinkdeco .glitter { position: absolute; inset: 0; opacity: .5;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent 60%), radial-gradient(2px 2px at 78% 12%, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 33% 72%, #ffd6f0, transparent 60%), radial-gradient(2px 2px at 88% 64%, #fff, transparent 60%),
+    radial-gradient(1.5px 1.5px at 55% 40%, #fff, transparent 60%), radial-gradient(2px 2px at 6% 86%, #ffe9a8, transparent 60%),
+    radial-gradient(1.5px 1.5px at 66% 90%, #fff, transparent 60%), radial-gradient(2px 2px at 44% 8%, #ffe9a8, transparent 60%);
+  background-size: 340px 340px; animation: pinktwinkle 3s ease-in-out infinite alternate; }
+@keyframes pinkfloat { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-55vh) translateX(18px) rotate(160deg); } 100% { transform: translateY(-110vh) rotate(360deg); } }
+@keyframes pinktwinkle { from { opacity: .25; background-position: 0 0; } to { opacity: .7; background-position: 12px -8px; } }
+@keyframes pinkshift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes pinkpulse { 0%, 100% { box-shadow: 0 0 0 0 #ff7ac388; } 50% { box-shadow: 0 0 0 5px #ff7ac300; } }
+@media (prefers-reduced-motion: reduce) { .pinkdeco span, .pinkdeco .glitter, body.pink .topbar, body.pink h1, body.pink h2, body.pink h3, .pinkbtn.on { animation: none; } }
+@media (max-width: 700px) { .pinkdeco span:nth-child(2n) { display: none; } }

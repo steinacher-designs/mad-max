@@ -1,3 +1,4 @@
+import { PinkDeco, PinkToggle } from './ui/pink';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore, clearAutosave, type View } from './store';
 import { Sidebar } from './ui/Sidebar';
@@ -20,7 +21,7 @@ import { camZip, cutPlanPdf } from './io/exports';
 
 const VIEWS: View[] = ['Projekt', '3D-Modell', 'Konstruktion', 'Werkpläne', 'Zuschnitt', 'CNC', 'Montage'];
 export const isDesktop = () => !!(window as any).madmaxDesktop;
-export const APP_VERSION = '0.4.2';
+export const APP_VERSION = '0.4.3';
 
 export default function App() {
   const s = useStore();
@@ -90,6 +91,7 @@ export default function App() {
   const sel = prj.parts.filter(p => s.selection.includes(p.id));
   const view = s.view;
   return <div className={'app' + (s.workshop ? ' workshop' : '')} onClick={() => menu && setMenu('')}>
+    <PinkDeco />
     <div className="topbar">
       <div className="brand"><img src="./icons/mark-v2.png" alt="" width={24} height={24} style={{ display: 'block' }} />madmax <small>v{APP_VERSION}</small></div>
       <input className="prjname" value={prj.name} disabled={s.workshop || prj.locked} onChange={e => useStore.setState({ project: { ...prj, name: e.target.value }, dirty: true })} />
@@ -121,6 +123,7 @@ export default function App() {
           <div className="hd">Weitere Exporte in den Bereichen Zuschnitt, CNC und Werkpläne</div>
         </div>}
       </div>
+      <PinkToggle />
       <button className={'btn' + (s.workshop ? ' on' : '')} style={{ marginLeft: 8 }} onClick={() => s.set({ workshop: !s.workshop, tool: 'auswahl' })} title="Reduzierte Oberfläche, Konstruktion schreibgeschützt"><Icon n="wrench" /><span className="lbl">{s.workshop ? 'Werkstattmodus' : 'Planungsmodus'}</span></button>
     </div>
     <div className="nav">
