@@ -1,3 +1,5 @@
+import { syncLibrary } from '../core/library';
+import { HARDWARE_TEMPLATES } from '../core/hardware';
 import JSZip from 'jszip';
 import type { Project } from '../core/types';
 
@@ -48,6 +50,8 @@ export async function loadProjectFile(file: Blob): Promise<Project> {
   if (!json) throw new Error('Keine project.json in der Datei.');
   const p = JSON.parse(json) as Project;
   if (p.format !== 'madmax-project') throw new Error('Unbekanntes Projektformat.');
+  syncLibrary(p.materials);
+  p.hardware.forEach(h => { if (h.pricePerPiece === undefined) h.pricePerPiece = HARDWARE_TEMPLATES.find(t => t.type === h.type)?.price; });
   if (p.original?.dataBase64.startsWith('@')) {
     const f = zip.file(p.original.dataBase64.slice(1));
     p.original.dataBase64 = f ? b64FromBuffer(await f.async('arraybuffer')) : '';

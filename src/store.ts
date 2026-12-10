@@ -1,3 +1,4 @@
+import { syncLibrary } from './core/library';
 import { create } from 'zustand';
 import type { Project, Part } from './core/types';
 import { sampleProject, rebuildOps } from './core/project';
@@ -50,7 +51,7 @@ interface State {
 function loadInitial(): Project {
   try {
     const raw = localStorage.getItem(AUTOSAVE_KEY);
-    if (raw) { const p = JSON.parse(raw) as Project; if (p.format === 'madmax-project') return p; }
+    if (raw) { const p = JSON.parse(raw) as Project; if (p.format === 'madmax-project') { syncLibrary(p.materials); return p; } }
   } catch { /* Speicher nicht verfügbar */ }
   return sampleProject();
 }

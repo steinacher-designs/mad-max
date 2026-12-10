@@ -64,7 +64,7 @@ function PartProps({ p }: { p: Part }) {
   const progress = useStore(s => s.progress);
   const prj = useStore(s => s.project);
   const mats = useMemo(() => new Map(prj.materials.map(m => [m.id, m])), [prj.materials]);
-  const m = computeMeasures(p);
+  const m = computeMeasures(p, prj.cutSettings.roundTo ?? 0);
   const ro = ws || prj.locked;
   const cost = materialNeeds([p], mats).reduce((s, n) => s + n.cost, 0);
   return <>

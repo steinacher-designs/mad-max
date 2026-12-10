@@ -115,7 +115,7 @@ export async function labelsPdf(prj: Project, baseUrl: string): Promise<Blob> {
     const qr = await QRCode.toDataURL(url, { margin: 0, width: 220, errorCorrectionLevel: 'M' });
     doc.setDrawColor(210); doc.rect(x + 2, y + 1, 66, 33);
     doc.addImage(qr, 'PNG', x + 4, y + 4, 24, 24);
-    const m = computeMeasures(p);
+    const m = computeMeasures(p, prj.cutSettings.roundTo ?? 0);
     const carrier = p.layers.find(l => l.role === 'Träger');
     doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.text(String(p.pos), x + 31, y + 9);
     doc.setFontSize(8); doc.text(p.name.slice(0, 26), x + 31, y + 14);

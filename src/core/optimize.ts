@@ -88,15 +88,20 @@ function guillotineRun(items: CutItem[], defs: SheetDef[], s: OptSettings, split
     }
     return true;
   };
+  const fitsDef = (it: CutItem, d: SheetDef) => orientations(it).some(([w, h]) => w <= d.length - 2 * s.trim + 1e-9 && h <= d.width - 2 * s.trim + 1e-9);
   for (const it of items) {
     let ok = false;
+    // Übergroße Teile sofort als nicht platzierbar melden – sonst würden sie den Plattenvorrat aufbrauchen
+    if (!defs.some(d => fitsDef(it, d))) { unplaced.push(it); continue; }
     for (const sh of open) if (tryPlace(sh, it)) { ok = true; break; }
+    const skipped: SheetDef[] = [];
     while (!ok) {
       const sh = newSheet();
       if (!sh) break;
       ok = tryPlace(sh, it);
-      if (!ok && sh.placements.length === 0) { open.pop(); /* Platte zu klein → nächste */ }
+      if (!ok && sh.placements.length === 0) { open.pop(); skipped.push(sh.def); /* Platte zu klein → nächste */ }
     }
+    pool.unshift(...skipped);
     if (!ok) unplaced.push(it);
   }
   return { sheets: open, unplaced };

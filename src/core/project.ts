@@ -79,7 +79,7 @@ export function addJoint(p: Project, type: JointType, idA: string, idB: string):
 
 export function addHardware(p: Project, type: HardwareType, partId: string, params: Record<string, number | string> = {}, name?: string, qty = 1): Hardware {
   const t = HARDWARE_TEMPLATES.find(h => h.type === type);
-  const h: Hardware = { id: uid('hw'), type, name: name ?? t?.name ?? type, partId, qty, params: { ...(t?.defaults ?? {}), ...params }, verified: false, opIds: [] };
+  const h: Hardware = { id: uid('hw'), type, name: name ?? t?.name ?? type, partId, qty, params: { ...(t?.defaults ?? {}), ...params }, verified: false, opIds: [], pricePerPiece: t?.price };
   p.hardware.push(h);
   return h;
 }

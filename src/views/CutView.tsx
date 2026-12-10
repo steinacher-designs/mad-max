@@ -7,6 +7,7 @@ import { buildWorkbook } from '../io/xlsx';
 import { sheetSvg, cutPlanDxf, cutPlanPdf, labelsPdf } from '../io/exports';
 import { download } from '../io/files';
 import { uid } from '../core/geom';
+import { hardwareCost } from '../core/hardware';
 import { Icon, NumField, Sel, f1, f2, pct } from '../ui/common';
 
 export function CutView() {
@@ -17,6 +18,7 @@ export function CutView() {
   const [tab, setTab] = useState<'liste' | 'plan' | 'massiv' | 'lager'>('plan');
   const [nonce, setNonce] = useState(0);
   const rows = useMemo(() => buildCutRows(prj, merge), [prj, merge]);
+  const hwCost = useMemo(() => hardwareCost(prj), [prj]);
   const baseRuns = useMemo(() => runOptimization(prj, method), [prj, method, nonce]);
   const [manual, setManual] = useState<Record<string, Placement[]>>({});
   const runs: MaterialRun[] = useMemo(() => baseRuns.map(r => ({ ...r, result: { ...r.result, sheets: r.result.sheets.map(sh => { const k = `${r.materialId}|${sh.index}`; return manual[k] ? { ...sh, placements: manual[k], cuts: [], free: [], remnants: [] } : sh; }) } })), [baseRuns, manual]);
@@ -29,7 +31,7 @@ export function CutView() {
   const markPlanned = () => s.progress(prj.parts.filter(p => ['Nicht definiert', 'Material definiert', 'Konstruktion vollständig', 'Verbindungen definiert', 'Bearbeitungen vollständig'].includes(p.status)).map(p => p.id), 'Zuschnitt geplant');
   return <div className="page">
     <div className="row" style={{ justifyContent: 'space-between' }}>
-      <div><h2>Zuschnitt</h2><div className="sub">{rows.length} Positionen · {rows.reduce((a, r) => a + r.qty, 0)} Stück · {totals.sheets} Rohplatten · Verschnitt {f2(totals.waste)} m² · Schnittlänge {f1(totals.cut / 1000)} m{totals.cost ? ` · ${f2(totals.cost)} €` : ''}</div></div>
+      <div><h2>Zuschnitt</h2><div className="sub">{rows.length} Positionen · {rows.reduce((a, r) => a + r.qty, 0)} Stück · {totals.sheets} Rohplatten · Verschnitt {f2(totals.waste)} m² · Schnittlänge {f1(totals.cut / 1000)} m{totals.cost ? ` · Platten ≈ ${f2(totals.cost)} €` : ''}{hwCost ? ` · Beschläge ≈ ${f2(hwCost)} €` : ''}{totals.cost || hwCost ? ' (Ø-Preise)' : ''}</div></div>
       <div className="row">
         <button className="btn primary" disabled={busy} onClick={exportXlsx}><Icon n="export" />Excel-Zuschnittliste</button>
         <button className="btn" onClick={() => download(cutPlanPdf(runs, prj), `${safe(prj.name)}_Zuschnittplan.pdf`)}>PDF</button>
@@ -46,10 +48,12 @@ export function CutView() {
         <Sel value={method} options={[{ v: 'saw', l: 'Plattensäge (Guillotine, Schnittfolge)' }, { v: 'nest', l: 'Freies CNC-Nesting' }] as const} onChange={v => { setMethod(v); setManual({}); }} />
         <span className="hint">Sägeblatt</span><NumField width={60} value={prj.cutSettings.kerf} disabled={ro} min={0} onChange={v => s.edit(x => (x.cutSettings.kerf = v), undefined, false)} />
         <span className="hint">Besäumung</span><NumField width={60} value={prj.cutSettings.trim} disabled={ro} min={0} onChange={v => s.edit(x => (x.cutSettings.trim = v), undefined, false)} />
+        <span className="hint">Maße runden</span><Sel value={String(prj.cutSettings.roundTo ?? 0)} disabled={ro} options={[{ v: '0', l: 'exakt' }, { v: '0.5', l: 'auf 0,5 mm' }, { v: '1', l: 'auf ganze mm' }]} onChange={v => s.edit(x => (x.cutSettings.roundTo = Number(v)), 'Rundung Zuschnittmaße geändert', false)} />
         <button className="btn sm" onClick={() => { setManual({}); setNonce(n => n + 1); s.notify('Optimierung neu berechnet.'); }}>Neu optimieren</button>
         <button className="btn sm" onClick={markPlanned}>Als „Zuschnitt geplant“ markieren</button>
       </>}
-      {tab === 'liste' && <label className="row"><input type="checkbox" checked={merge} onChange={e => setMerge(e.target.checked)} /> identische Teile zusammenfassen</label>}
+      {tab === 'liste' && <><label className="row"><input type="checkbox" checked={merge} onChange={e => setMerge(e.target.checked)} /> identische Teile zusammenfassen</label>
+        <span className="hint">Zuschnitt runden</span><Sel value={String(prj.cutSettings.roundTo ?? 0)} disabled={ro} options={[{ v: '0', l: 'exakt' }, { v: '0.5', l: 'auf 0,5 mm' }, { v: '1', l: 'auf ganze mm' }]} onChange={v => s.edit(x => (x.cutSettings.roundTo = Number(v)), 'Rundung Zuschnittmaße geändert', false)} /></>}
     </div>
 
     {tab === 'liste' && <div style={{ overflow: 'auto', maxHeight: 'calc(100vh - 250px)', background: '#fff', border: '1px solid var(--line)' }}>

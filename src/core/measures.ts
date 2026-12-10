@@ -27,7 +27,10 @@ export function carrierThickness(layers: Layer[]): number {
 /** Beschlags- und Metallteile aus dem Import: nicht im Holzzuschnitt, kein Trägermaterial nötig */
 export function isNonWoodPart(p: Pick<Part, 'kind'>): boolean { return p.kind === 'Beschlag' || p.kind === 'Metallteil'; }
 
-export function computeMeasures(p: Part): PartMeasures {
+/** Aufrunden auf Raster (mm); 0 = unverändert */
+export const roundUp = (v: number, step = 0) => (step > 0 ? Math.ceil(v / step - 1e-6) * step : v);
+
+export function computeMeasures(p: Part, roundTo = 0): PartMeasures {
   const e = p.edges;
   const finish = { length: p.length, width: p.width, thickness: p.thickness };
   const lRed = edgeReduce(e.left) + edgeReduce(e.right);
@@ -41,6 +44,7 @@ export function computeMeasures(p: Part): PartMeasures {
     thickness: carrier,
   };
   const raw = { length: cut.length + 2 * p.rawAllowance, width: cut.width + 2 * p.rawAllowance, thickness: carrier };
+  if (roundTo > 0) { cut.length = roundUp(cut.length, roundTo); cut.width = roundUp(cut.width, roundTo); raw.length = roundUp(raw.length, roundTo); raw.width = roundUp(raw.width, roundTo); }
   return { finish, machining, cut, raw, carrierThickness: carrier, layerThickness: totalLayerThickness(p.layers) };
 }
 

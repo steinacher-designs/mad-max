@@ -1,3 +1,4 @@
+import { hardwarePriceByName } from '../core/hardware';
 import ExcelJS from 'exceljs';
 import type { Project } from '../core/types';
 import { buildCutRows } from '../core/cutlist';
@@ -49,7 +50,7 @@ function importedHardware(prj: Project) {
     const e = m.get(key) ?? { name: key, qty: 0, pos: [] };
     e.qty += p.qty; e.pos.push(p.pos); m.set(key, e);
   }
-  return [...m.values()].map(e => ({ name: e.name, type: 'aus 3D-Modell', man: '—', art: '—', part: `Pos. ${e.pos.slice(0, 8).join(', ')}${e.pos.length > 8 ? ' …' : ''}`, qty: e.qty, ops: 0, st: 'Geometrie importiert' }));
+  return [...m.values()].map(e => { const price = hardwarePriceByName(e.name); return { name: e.name, type: 'aus 3D-Modell', man: '—', art: '—', part: `Pos. ${e.pos.slice(0, 8).join(', ')}${e.pos.length > 8 ? ' …' : ''}`, qty: e.qty, ops: 0, price: price ?? null, sum: price ? price * e.qty : null, st: 'Geometrie importiert' }; });
 }
 
 export async function buildWorkbook(prj: Project, runs: MaterialRun[]): Promise<ArrayBuffer> {
@@ -86,9 +87,9 @@ export async function buildWorkbook(prj: Project, runs: MaterialRun[]): Promise<
   }
   sheet(wb, 'Kantenbedarf', [{ header: 'Pos.', key: 'pos', width: 6 }, { header: 'Bauteil', key: 'name', width: 24 }, { header: 'Kante', key: 'edge', width: 8 }, { header: 'Art', key: 'type', width: 18 }, { header: 'Material', key: 'material', width: 30 }, { header: 'Stärke', key: 't', width: 8, fmt: mm }, { header: 'Länge lfm (inkl. 40 mm)', key: 'len', width: 14, fmt: '0.00' }, { header: 'Stk.', key: 'qty', width: 6 }], edgeRows, ['len']);
   const byId = new Map(prj.parts.map(p => [p.id, p]));
-  sheet(wb, 'Beschlagsliste', [{ header: 'Beschlag', key: 'name', width: 36 }, { header: 'Typ', key: 'type', width: 18 }, { header: 'Hersteller', key: 'man', width: 14 }, { header: 'Art.-Nr.', key: 'art', width: 14 }, { header: 'Bauteil', key: 'part', width: 26 }, { header: 'Stk.', key: 'qty', width: 6 }, { header: 'Bohrungen', key: 'ops', width: 10 }, { header: 'Status', key: 'st', width: 22 }],
-    [...prj.hardware.map(h => ({ name: h.name, type: h.type, man: h.manufacturer ?? '—', art: h.articleNo ?? '—', part: `${byId.get(h.partId)?.pos}. ${byId.get(h.partId)?.name}`, qty: h.qty, ops: h.opIds.length, st: h.verified ? 'verifiziert' : 'Vorlage – nicht verifiziert' })),
-     ...importedHardware(prj)], ['qty']);
+  const hwRows: Record<string, unknown>[] = [...prj.hardware.map(h => ({ name: h.name, type: h.type, man: h.manufacturer ?? '—', art: h.articleNo ?? '—', part: `${byId.get(h.partId)?.pos}. ${byId.get(h.partId)?.name}`, qty: h.qty, ops: h.opIds.length, price: h.pricePerPiece ?? null, sum: h.pricePerPiece ? h.pricePerPiece * h.qty : null, st: h.verified ? 'verifiziert' : 'Vorlage – nicht verifiziert' })), ...importedHardware(prj)];
+  sheet(wb, 'Beschlagsliste', [{ header: 'Beschlag', key: 'name', width: 36 }, { header: 'Typ', key: 'type', width: 18 }, { header: 'Hersteller', key: 'man', width: 14 }, { header: 'Art.-Nr.', key: 'art', width: 14 }, { header: 'Bauteil', key: 'part', width: 26 }, { header: 'Stk.', key: 'qty', width: 6 }, { header: 'Bohrungen', key: 'ops', width: 10 }, { header: 'Ø-Preis/Stk.', key: 'price', width: 12, fmt: eur }, { header: 'Summe', key: 'sum', width: 12, fmt: eur }, { header: 'Status', key: 'st', width: 22 }],
+    hwRows, ['qty', 'sum']);
   sheet(wb, 'Verbindungsmittel', [{ header: 'Verbindung', key: 'type', width: 18 }, { header: 'Teil A (Fläche)', key: 'a', width: 26 }, { header: 'Teil B (Kante)', key: 'b', width: 26 }, { header: 'Anzahl', key: 'n', width: 8 }, { header: 'Ø / Stärke', key: 'd', width: 10 }, { header: 'Länge', key: 'l', width: 8 }, { header: 'Tiefe A', key: 'da', width: 8 }, { header: 'Tiefe B', key: 'db', width: 8 }, { header: 'Leim', key: 'glue', width: 10 }, { header: 'Produktionsfähig', key: 'ready', width: 14 }],
     prj.joints.map(j => ({ type: j.type, a: `${byId.get(j.partA)?.pos}. ${byId.get(j.partA)?.name}`, b: `${byId.get(j.partB)?.pos}. ${byId.get(j.partB)?.name}`, n: j.params.count, d: j.params.diameter, l: j.params.length, da: j.params.depthA, db: j.params.depthB, glue: j.params.glue, ready: j.productionReady ? 'ja' : 'nein' })), ['n']);
   const progs = buildAllPrograms(prj);
@@ -96,6 +97,7 @@ export async function buildWorkbook(prj: Project, runs: MaterialRun[]): Promise<
     progs.map(p => { const ops = p.setups.flatMap(s => s.ops); return { pos: p.pos, name: p.name, file: p.fileBase, su: p.setups.length, ops: ops.length, miss: ops.filter(o => o.status !== 'ok').length, st: 'TESTEXPORT – nicht freigegeben' }; }), ['ops']);
   const costRows = needs.map(needRow);
   for (const r of runs) costRows.push({ material: `${r.material?.name ?? r.materialId} – Platten lt. Optimierung`, kind: 'Platte' as const, area: r.result.sheets.reduce((t, s) => t + s.length * s.width / 1e6, 0), len: 0, vol: 0, pcs: r.result.sheetCount, cost: r.result.cost, verified: '' });
+  for (const h of hwRows) if (h.sum) costRows.push({ material: `Beschlag: ${h.name}`, kind: 'Beschlag' as never, area: 0, len: 0, vol: 0, pcs: h.qty as number, cost: h.sum as number, verified: 'Ø-Preis' });
   sheet(wb, 'Materialkosten', needCols, costRows, ['cost']);
 
   const ws = wb.addWorksheet('Projektübersicht', { pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true } });

@@ -277,6 +277,8 @@ export interface CutSettings {
   trim: number;
   minRemnant: number;
   allowRotateNoGrain: boolean;
+  /** Zuschnitt- und Rohmaße auf dieses Raster aufrunden (mm), 0 = exakt */
+  roundTo?: number;
 }
 
 export interface VersionEntry {

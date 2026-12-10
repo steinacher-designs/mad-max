@@ -1,7 +1,8 @@
 import type { Material, MaterialCategory } from './types';
 
 // Materialvorlagen. Alle Werte sind Richtwerte (typische Dichten / Formate),
-// KEINE Herstellerdaten. Preise sind Platzhalter (0) und müssen eingetragen werden.
+// KEINE Herstellerdaten. Preise sind Durchschnittspreise (Richtwerte, brutto) aus
+// Baumarkt/Holzhandel AT/DE, Stand 12/2026 – im Betrieb durch Lieferantenpreise ersetzen.
 // verified = false bis der Benutzer Herstellerdaten hinterlegt.
 
 const C = (id: string, name: string, category: MaterialCategory, color: string, extra: Partial<Material> = {}): Material => ({
@@ -24,6 +25,9 @@ export const DEFAULT_MATERIALS: Material[] = [
   board('mfb19w', 'Melaminharzbeschichtete Spanplatte weiß 19 mm', 'MFB', '#f2f1ee', 650, 19),
   board('mfb19a', 'Melaminharzbeschichtete Spanplatte anthrazit 19 mm', 'MFB', '#3d3e40', 650, 19),
   board('fspa19', 'Furnierte Spanplatte (Rohling) 19 mm', 'Furnierte Spanplatte', '#c8a982', 650, 19, true),
+  board('fspa_ei20', 'Furnierte Spanplatte Eiche 20 mm (beidseitig)', 'Furnierte Spanplatte', '#c09466', 660, 20, true),
+  board('fspa_ei19', 'Furnierte Spanplatte Eiche 19 mm (beidseitig)', 'Furnierte Spanplatte', '#c09466', 660, 19, true),
+  board('fspa_ei18', 'Furnierte Spanplatte Eiche 18 mm (beidseitig)', 'Furnierte Spanplatte', '#c09466', 660, 18, true),
   board('mdf19', 'MDF 19 mm', 'MDF', '#a98d6c', 750, 19),
   board('mdf20', 'MDF 20 mm (lackierfähig)', 'MDF', '#ecebe7', 740, 20),
   board('mdf8', 'MDF 8 mm', 'MDF', '#a98d6c', 780, 8),
@@ -79,5 +83,38 @@ export const DEFAULT_MATERIALS: Material[] = [
   C('o_hwo', 'Hartwachsöl farblos', 'Oberfläche', '#000000', { pricePerM2: 0 }),
   C('o_lack', 'Klarlack matt', 'Oberfläche', '#000000'),
 ];
+
+/** Durchschnittspreise brutto inkl. MwSt., Stand 12/2026 (Mittel aus Baumarkt-/Holzhandelspreisen AT/DE).
+ *  Richtwerte – keine verbindlichen Angebote. Fehlt ein Eintrag, gibt es keinen belastbaren Durchschnitt. */
+export const PRICE_NOTE = 'Ø-Preis brutto, Stand 12/2026 (Baumarkt/Holzhandel AT/DE) – Richtwert, durch Lieferantenpreis ersetzen';
+export const AVERAGE_PRICES: Record<string, Partial<Pick<Material, 'pricePerM2' | 'pricePerM' | 'pricePerM3' | 'pricePerPiece'>>> = {
+  spa19: { pricePerM2: 13 }, spa18: { pricePerM2: 12.5 }, spa16: { pricePerM2: 10.5 },
+  mfb19w: { pricePerM2: 19 }, mfb19a: { pricePerM2: 19 },
+  fspa19: { pricePerM2: 38 }, fspa_ei19: { pricePerM2: 38 }, fspa_ei18: { pricePerM2: 38 }, fspa_ei20: { pricePerM2: 40 },
+  mdf19: { pricePerM2: 20 }, mdf20: { pricePerM2: 22 }, mdf8: { pricePerM2: 13.5 }, hdf3: { pricePerM2: 7.5 },
+  osb18: { pricePerM2: 11 }, mpx18: { pricePerM2: 50 }, mpx12: { pricePerM2: 38 },
+  tip19: { pricePerM2: 69 }, '3s19': { pricePerM2: 43 },
+  lh40e: { pricePerM2: 140 }, lh20e: { pricePerM2: 77 },
+  m_eiche: { pricePerM3: 2000 },
+  k_abs2w: { pricePerM: 0.5 }, k_fu_eiche: { pricePerM: 1.2 },
+  o_hwo: { pricePerM2: 3.5 },
+};
+for (const m of DEFAULT_MATERIALS) {
+  const pr = AVERAGE_PRICES[m.id];
+  if (pr) { Object.assign(m, pr); m.notes = PRICE_NOTE; }
+}
+
+/** Ergänzt fehlende Bibliotheksmaterialien und Ø-Preise in älteren Projekten (überschreibt nichts Eingetragenes). */
+export function syncLibrary(materials: Material[]): Material[] {
+  const have = new Map(materials.map(m => [m.id, m]));
+  for (const d of DEFAULT_MATERIALS) {
+    const m = have.get(d.id);
+    if (!m) { materials.push(structuredClone(d)); continue; }
+    const pr = AVERAGE_PRICES[d.id];
+    const hasPrice = !!(m.pricePerM2 || m.pricePerM || m.pricePerM3 || m.pricePerPiece);
+    if (pr && !hasPrice) { Object.assign(m, pr); if (!m.notes) m.notes = PRICE_NOTE; }
+  }
+  return materials;
+}
 
 export const EDGE_TYPES = ['keine', 'ABS', 'PVC', 'Furnier', 'Massivholzanleimer', 'HPL', 'Gehrung', 'Fase', 'Rundung', 'Profil'] as const;

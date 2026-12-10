@@ -2,6 +2,17 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.4.2] – 2026-12-10
+
+### Neu
+- Zuschnitt: Einstellung „Maße runden“ (exakt / 0,5 mm / ganze mm) – Zuschnitt- und Rohmaße werden immer aufgerundet
+- Materialbibliothek mit Durchschnittspreisen (brutto, Stand 12/2026, Baumarkt/Holzhandel AT/DE) als Richtwerte; ältere Projekte bekommen fehlende Preise automatisch ergänzt, eingetragene Preise bleiben
+- Beschlagsvorlagen mit Ø-Preisen (Topfscharnier, Vollauszug, Stellfuß); Beschlagsliste und Materialkosten in der Excel-Liste mit Preis und Summe
+- Furnierte Spanplatte Eiche 18 / 19 / 20 mm als fertige Plattenwerkstoffe
+
+### Behoben
+- Plattenoptimierung: ein übergroßes Teil hat den ganzen Plattenvorrat aufgebraucht, dadurch blieben alle weiteren Teile unplatziert
+
 ## [0.4.1] – 2026-12-10
 
 ### Geändert

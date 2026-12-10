@@ -28,7 +28,8 @@ export function buildCutRows(prj: Project, merge = true): CutRow[] {
   const rows: CutRow[] = [];
   for (const list of groups.values()) {
     const p = list[0];
-    const m = computeMeasures(p);
+    const rnd = (prj.cutSettings.roundTo ?? 0) > 0;
+    const m = computeMeasures(p, prj.cutSettings.roundTo ?? 0);
     const qty = list.reduce((s, x) => s + x.qty, 0);
     const carrier = p.layers.find(l => l.role === 'Träger');
     const veneers = p.layers.filter(l => l.role === 'Deckfurnier' || l.role === 'Gegenzug').map(l => `${mats.get(l.materialId)?.name ?? l.materialId} (${l.side === 'top' ? 'S1' : l.side === 'bottom' ? 'S2' : 'beids.'})`);
@@ -37,11 +38,12 @@ export function buildCutRows(prj: Project, merge = true): CutRow[] {
       pos: list.map(x => x.pos).join(', '), group: [...new Set(list.map(x => x.group))].join(', '), name: list.length > 1 ? p.name.replace(/\s\d+$/, '') : p.name, qty,
       material: veneers.length ? `${mats.get(carrier?.materialId ?? '')?.name ?? '?'} furniert` : (mats.get(carrier?.materialId ?? '')?.name ?? '— nicht definiert —'),
       carrier: mats.get(carrier?.materialId ?? '')?.name ?? '—', veneer: veneers.join(' / ') || '—',
-      fL: m.finish.length, fW: m.finish.width, fT: m.finish.thickness, cL: m.cut.length, cW: m.cut.width, cT: m.cut.thickness, rL: m.raw.length, rW: m.raw.width,
+      // Konturteile: Fertigmaß = Hüllmaß der Kontur; bei aktiver Rundung ganzzahlig angezeigt, exakte Kontur im CNC-Programm
+      fL: p.outline && rnd ? Math.round(m.finish.length) : m.finish.length, fW: p.outline && rnd ? Math.round(m.finish.width) : m.finish.width, fT: m.finish.thickness, cL: m.cut.length, cW: m.cut.width, cT: m.cut.thickness, rL: m.raw.length, rW: m.raw.width,
       grain: p.grain === 'length' ? 'Länge' : p.grain === 'width' ? 'Breite' : '—',
       edges: { front: edgeLabel(p, 'front', mats), back: edgeLabel(p, 'back', mats), left: edgeLabel(p, 'left', mats), right: edgeLabel(p, 'right', mats) },
       surface: surface || '—', area: areaM2(p) * qty, volume: volumeM3(p) * qty, weight: partWeightKg(p, mats) * qty,
-      cnc: p.ops.length || p.outline?.length ? buildCamProgram(p, prj.machines[0]).fileBase : '—', notes: p.notes,
+      cnc: p.ops.length || p.outline?.length ? buildCamProgram(p, prj.machines[0]).fileBase : '—', notes: p.outline && rnd ? `Kontur – exakte Form lt. CNC-Programm. ${p.notes ?? ''}`.trim() : p.notes,
       partIds: list.map(x => x.id), carrierId: carrier?.materialId ?? '', kind: p.kind,
     });
   }
@@ -60,7 +62,7 @@ export function buildCutItems(prj: Project): Map<string, CutItem[]> {
     if (!carrier) continue;
     const mat = mats.get(carrier.materialId);
     if (mat?.category === 'Massivholz') continue;
-    const m = computeMeasures(p);
+    const m = computeMeasures(p, prj.cutSettings.roundTo ?? 0);
     const key = `${carrier.materialId}|${carrier.thickness}`;
     if (!out.has(key)) out.set(key, []);
     const grainMatters = !!mat?.grain && p.grain !== 'none';
@@ -95,7 +97,7 @@ export function runLinear(prj: Project, stockLength = 3000, count = 20) {
   for (const p of prj.parts) {
     const c = p.layers.find(l => l.role === 'Träger');
     if (!c || mats.get(c.materialId)?.category !== 'Massivholz') continue;
-    const m = computeMeasures(p);
+    const m = computeMeasures(p, prj.cutSettings.roundTo ?? 0);
     for (let i = 0; i < p.qty; i++) items.push({ id: `${p.id}#${i}`, partId: p.id, label: String(p.pos), length: m.raw.length });
   }
   // Anleimer als Längenteile

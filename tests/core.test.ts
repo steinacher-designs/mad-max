@@ -235,3 +235,35 @@ describe('Beispielprojekt Verkaufspult (gedrehter Flügel)', async () => {
     for (const r of runOptimization(prj, 'saw')) expect(r.result.unplaced.map(u => u.label)).toEqual([]);
   });
 });
+
+describe('Rundung & Ø-Preise', () => {
+  it('rundet Zuschnittmaße immer auf', async () => {
+    const { computeMeasures, roundUp } = await import('../src/core/measures');
+    expect(roundUp(730.1, 1)).toBe(731);
+    expect(roundUp(730, 1)).toBe(730);
+    expect(roundUp(730.2, 0.5)).toBe(730.5);
+    const prj = sampleProject();
+    const p = prj.parts[0];
+    const exact = computeMeasures(p), r = computeMeasures(p, 1);
+    expect(r.cut.length).toBe(Math.ceil(exact.cut.length - 1e-6));
+    expect(r.finish.length).toBe(exact.finish.length);
+  });
+  it('ergänzt Ø-Preise in alten Projekten ohne Eingetragenes zu überschreiben', async () => {
+    const { syncLibrary, DEFAULT_MATERIALS } = await import('../src/core/library');
+    const mats = structuredClone(DEFAULT_MATERIALS).map(m => ({ ...m, pricePerM2: undefined as number | undefined, pricePerM: undefined as number | undefined, pricePerM3: undefined as number | undefined }));
+    mats.find(m => m.id === 'mdf19')!.pricePerM2 = 99;
+    syncLibrary(mats);
+    expect(mats.find(m => m.id === 'mdf19')!.pricePerM2).toBe(99);
+    expect(mats.find(m => m.id === 'spa19')!.pricePerM2).toBeGreaterThan(0);
+  });
+});
+
+describe('Optimierung mit Übergrößen', () => {
+  it('übergroßes Teil blockiert die übrigen Teile nicht', async () => {
+    const { optimizePanelSaw } = await import('../src/core/optimize');
+    const items = [{ id: 'big', partId: 'big', label: 'XL', length: 5000, width: 900, orientation: 'fixed' as const }, { id: 'a', partId: 'a', label: 'A', length: 800, width: 400, orientation: 'free' as const }];
+    const r = optimizePanelSaw(items, [{ id: 's', length: 2800, width: 2070, count: 5, isRemnant: false, price: 10 }], { kerf: 4, trim: 10, minRemnant: 200 });
+    expect(r.unplaced.map(u => u.id)).toEqual(['big']);
+    expect(r.sheetCount).toBe(1);
+  });
+});
