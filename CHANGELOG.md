@@ -2,6 +2,13 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.5.0] – 2026-12-10
+
+### Neu
+- Modus-Auswahl oben rechts: Normal, Prinzessin (pink) und Österreich
+- Österreich-Modus: Oberfläche in Mundart („Einalodn“, „Z’schnittzettl“, „passt ois“ …), Berge im 3D-Fenster, Almwiesen-Raster, Himmel, ziehende Wolken, Edelweiß-Muster, Rot-Weiß-Rot-Leiste, Schieberegler mit Fahnderl, Mundart-Sprüche bei Aktionen („Leiwand!“, „Bärig! A wahres Meisterstück!“)
+- Projektdaten, Bauteilnamen und Eingaben bleiben in jedem Modus unverändert; Exporte bleiben Hochdeutsch
+
 ## [0.4.8] – 2026-12-10
 
 ### Geändert

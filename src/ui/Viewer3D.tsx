@@ -6,14 +6,14 @@ import { useStore } from '../store';
 import type { Part, Operation, Face, EdgeKey, Project } from '../core/types';
 import { partAABB, unionAABB, localToWorld, worldToLocal, faceNormal } from '../core/geom';
 import { explodeOffsets } from './explode';
-import { usePink } from './pink';
+import { useTheme } from './pink';
 
 const selCol = () => (document.body.classList.contains('pink') ? '#ffd0ea' : '#f5c451');
 
 function ClearColor() {
-  const pink = usePink();
+  const theme = useTheme();
   const gl = useThree(st => st.gl);
-  useEffect(() => { gl.setClearColor(pink ? '#ffe3f1' : '#f7f6f3'); }, [pink, gl]);
+  useEffect(() => { gl.setClearColor(theme === 'pink' ? '#ffe3f1' : theme === 'at' ? '#e6f0f9' : '#f7f6f3'); }, [theme, gl]);
   return null;
 }
 
@@ -375,7 +375,8 @@ function SceneContent() {
 }
 
 export function Viewer3D() {
-  const pink = usePink();
+  const theme = useTheme();
+  const pink = theme === 'pink';
   const prj = useStore(s => s.project);
   const camMode = useStore(s => s.camMode);
   const select = useStore(s => s.select);
@@ -402,7 +403,7 @@ export function Viewer3D() {
       <directionalLight position={[2000, -3000, 4000]} intensity={1.1} castShadow shadow-mapSize={[2048, 2048]} />
       <directionalLight position={[-3000, 2000, 1500]} intensity={0.35} />
       <SceneContent />
-      {bounds && <gridHelper key={pink ? 'gp' : 'gn'} args={[r * 4, 40, pink ? '#f4a3cf' : '#d6d3cc', pink ? '#fbd0e6' : '#e7e5df']} rotation={[Math.PI / 2, 0, 0]} position={[(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2, bounds.min[2] - 0.5]} />}
+      {bounds && <gridHelper key={theme} args={[r * 4, 40, pink ? '#f4a3cf' : theme === 'at' ? '#8fbf7f' : '#d6d3cc', pink ? '#fbd0e6' : theme === 'at' ? '#cfe5c4' : '#e7e5df']} rotation={[Math.PI / 2, 0, 0]} position={[(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2, bounds.min[2] - 0.5]} />}
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} />
       <CameraRig bounds={bounds} />
       <GizmoHelper alignment="bottom-right" margin={[64, 64]}><GizmoViewport axisColors={['#c2410c', '#15803d', '#1d4ed8']} labelColor="#fff" /></GizmoHelper>

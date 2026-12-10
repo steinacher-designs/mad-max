@@ -3,21 +3,31 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 
 import { useStore } from '../store';
 
-const KEY = 'madmax.pink';
+// Darstellungs-Modus: normal | pink | at (Österreich) – nur Optik/Sprache der Oberfläche, nie Projektdaten
+export type Theme = 'normal' | 'pink' | 'at';
+const KEY = 'madmax.theme';
 const subs = new Set<() => void>();
-let pink = (() => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } })();
-const apply = () => { document.body.classList.toggle('pink', pink); };
+let theme: Theme = (() => {
+  try {
+    const t = localStorage.getItem(KEY);
+    if (t === 'pink' || t === 'at') return t;
+    return localStorage.getItem('madmax.pink') === '1' ? 'pink' : 'normal';
+  } catch { return 'normal'; }
+})();
+const apply = () => { document.body.classList.toggle('pink', theme === 'pink'); document.body.classList.toggle('at', theme === 'at'); };
 if (typeof document !== 'undefined') apply();
 
-export function setPink(v: boolean) {
-  pink = v;
-  try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* Speicher nicht verfügbar */ }
+export function setTheme(t: Theme) {
+  theme = t;
+  try { localStorage.setItem(KEY, t); localStorage.removeItem('madmax.pink'); } catch { /* Speicher nicht verfügbar */ }
   apply();
   subs.forEach(f => f());
 }
-export function usePink(): boolean {
-  return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f); }, () => pink);
+export const setPink = (v: boolean) => setTheme(v ? 'pink' : 'normal');
+export function useTheme(): Theme {
+  return useSyncExternalStore(f => { subs.add(f); return () => subs.delete(f); }, () => theme);
 }
+export const usePink = () => useTheme() === 'pink';
 
 const DECO = ['🌸', '👑', '💖', '✨', '🌷', '💗', '🦄', '🌺', '💎', '🎀', '⭐', '🩷', '👸', '🏰', '🪄', '💍', '🧚', '🌟', '🦢', '🫧'];
 const TRAIL = ['✨', '💖', '⭐', '✦', '🌸', '💎', '✧'];
@@ -76,11 +86,30 @@ export function PinkDeco() {
   </div>;
 }
 
+const THEMES: { t: Theme; icon: string; label: string }[] = [
+  { t: 'normal', icon: '◻️', label: 'Normal' },
+  { t: 'pink', icon: '👑', label: 'Prinzessin (pink)' },
+  { t: 'at', icon: '🏔️', label: 'Österreich (Mundart)' },
+];
+/** Modus-Auswahl: Normal / Prinzessin / Österreich (nur Optik und Sprache) */
 export function PinkToggle() {
-  const on = usePink();
-  return <button className={'btn pinkbtn' + (on ? ' on' : '')} onClick={() => setPink(!on)} title="Pink-Modus ein/aus (nur Optik)">
-    <span style={{ fontSize: 14, lineHeight: 1 }}>{on ? '👑' : '🌸'}</span><span className="lbl">{on ? 'Prinzessin' : 'Pink'}</span>
-  </button>;
+  const cur = useTheme();
+  const [open, setOpen] = useState(false);
+  const me = THEMES.find(x => x.t === cur)!;
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => { if (!(e.target as Element)?.closest?.('.thememenu')) setOpen(false); };
+    window.addEventListener('pointerdown', close);
+    return () => window.removeEventListener('pointerdown', close);
+  }, [open]);
+  return <div className="menu thememenu" style={{ marginLeft: 8 }}>
+    <button className={'btn pinkbtn' + (cur !== 'normal' ? ' on' : '')} onClick={() => setOpen(!open)} title="Modus wählen (nur Optik und Sprache)">
+      <span style={{ fontSize: 14, lineHeight: 1 }}>{cur === 'normal' ? '🎨' : me.icon}</span><span className="lbl">{cur === 'normal' ? 'Modus' : cur === 'pink' ? 'Prinzessin' : 'Österreich'}</span>
+    </button>
+    {open && <div className="dd" style={{ right: 0, left: 'auto', minWidth: 210 }}>
+      {THEMES.map(x => <button key={x.t} className={x.t === cur ? 'on' : ''} onClick={() => { setTheme(x.t); setOpen(false); }}>{x.icon}&nbsp; {x.label}{x.t === cur ? '  ✓' : ''}</button>)}
+    </div>}
+  </div>;
 }
 
 // Motivierende Prinzessinnen-Sprüche (eigene Texte)
