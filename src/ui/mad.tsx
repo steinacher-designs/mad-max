@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { setTheme, useTheme, type Theme } from './pink';
 import { useStore } from '../store';
 
-type Pop = { id: number; title: string; text: string; ok: string; no?: string; x: number; y: number; kind?: 'leave' | 'fake'; target?: Theme; chain?: boolean; progress?: boolean };
+type Pop = { id: number; title: string; text: string; ok: string; no?: string; x: number; y: number; kind?: 'leave' | 'fake' | 'math' | 'triple'; target?: Theme; chain?: boolean; progress?: boolean; flee?: number; swap?: boolean; a?: number; b?: number };
 
 const RANDOM_POPS: Omit<Pop, 'id' | 'x' | 'y'>[] = [
   { title: 'WOS WÜST SCHO WIEDA?!', text: 'I hob grod Pause. Kumm in a Stund wieda.', ok: 'Tschuldigung', chain: true },
@@ -17,7 +17,16 @@ const RANDOM_POPS: Omit<Pop, 'id' | 'x' | 'y'>[] = [
   { title: 'Frage', text: 'Bist da sicha, dass du des wüst? Egal, i mochs eh ned.', ok: 'Jo eh', no: 'Na' },
   { title: 'Systemwarnung', text: 'Zu vü Holz im System erkannt. Bitte weniger tischlern.', ok: 'Nie im Leben' },
   { title: 'Lösche dein Projekt …', text: '3 … 2 … 1 …', ok: '?!', kind: 'fake', progress: true },
+  { title: 'Bist du a Mensch?', text: 'Beweis es. Rechne:', ok: '', kind: 'math' },
+  { title: 'Bestätigung', text: 'Klick 3× auf „Passt“, sonst glaub i da ned.', ok: 'Passt', kind: 'triple' },
+  { title: 'Bist du no do?', text: 'Du host seit 3 Sekunden nix gmocht. Faul?', ok: 'I bin do!', chain: true },
+  { title: 'Cookies', text: 'I hob kane Cookies. I hob nur Grant. Akzeptieren?', ok: 'Akzeptieren', no: 'Ablehnen' },
+  { title: 'Tipp des Tages', text: 'Hör auf, mi zu benutzen.', ok: 'Danke…' },
+  { title: 'Lade …', text: 'I tu so, ois würd i wos lodn.', ok: 'Oke', progress: true },
+  { title: 'Umfrage', text: 'Wia zufrieden bist mit mir? (Falsche Antwort gibt’s ned. Owa a richtige a ned.)', ok: 'Sehr', no: 'Gor ned', chain: true },
 ];
+const FLEE = ['Haha, daneben! 😜', 'Erwischt mi ned!', 'Zu langsam! 🐌', 'Nananana! 🙃'];
+const ABSTURZ = ['MADMAX IS ABGSTÜRZT 💥', 'SCHWERER AUSNAHMEFEHLER 0xGRANT', 'DIE FESTPLATTE WIRD FORMATIERT …'];
 const CHAIN_POPS = [
   { title: 'Glaubst, so leicht wirst mi los?', text: 'Do bin i scho wieda. 😈', ok: 'Bitte ned' },
   { title: 'Hehe', text: 'Hast wirklich gmant, des war’s?', ok: 'Jo…' },
@@ -37,25 +46,34 @@ export function MadMode() {
   const [pops, setPops] = useState<Pop[]>([]);
   const [quote, setQuote] = useState<{ text: string; big: boolean; id: number } | null>(null);
   const [rage, setRage] = useState(false);
+  const [crash, setCrash] = useState<string | null>(null);
   const idRef = useRef(1);
   const popsRef = useRef<Pop[]>([]);
   popsRef.current = pops;
 
   const add = useCallback((p: Omit<Pop, 'id' | 'x' | 'y'>, at?: { x: number; y: number }) => {
-    if (popsRef.current.length >= 4 && p.kind !== 'leave') return;
+    if (popsRef.current.length >= 6 && p.kind !== 'leave') return;
     const w = window.innerWidth, h = window.innerHeight;
     const x = at?.x ?? Math.round(40 + Math.random() * Math.max(10, w - 380));
     const y = at?.y ?? Math.round(70 + Math.random() * Math.max(10, h - 280));
-    setPops(ps => [...ps, { ...p, id: idRef.current++, x: Math.min(x, w - 330), y: Math.min(y, h - 200) }]);
+    const extra = p.kind === 'math' ? { a: 3 + Math.floor(Math.random() * 7), b: 3 + Math.floor(Math.random() * 7) } : {};
+    setPops(ps => [...ps, { ...p, ...extra, flee: p.kind === 'leave' ? 0 : Math.random() < 0.35 ? 1 + Math.floor(Math.random() * 2) : 0, swap: p.kind !== 'leave' && Math.random() < 0.3, id: idRef.current++, x: Math.max(8, Math.min(x, w - 330)), y: Math.max(56, Math.min(y, h - 200)) }]);
   }, []);
   const close = useCallback((p: Pop, yes: boolean) => {
+    // manche Pop-ups hupfn beim Zuamochn davon
+    if (p.flee && p.flee > 0) {
+      const w = window.innerWidth, h = window.innerHeight;
+      setPops(ps => ps.map(x => x.id === p.id ? { ...x, flee: (x.flee ?? 1) - 1, title: pick(FLEE), x: Math.round(20 + Math.random() * Math.max(10, w - 360)), y: Math.round(70 + Math.random() * Math.max(10, h - 280)) } : x));
+      return;
+    }
+    if (p.kind === 'math' && !yes) { setPops(ps => ps.filter(x => x.id !== p.id)); setTimeout(() => add({ title: 'FALSCH!', text: 'Sogar mei Toaster kau bessa rechnen. Nomoi!', ok: '' , kind: 'math' }), 300); return; }
     setPops(ps => ps.filter(x => x.id !== p.id));
     if (p.kind === 'leave') { if (yes && p.target) setTheme(p.target); return; }
     if (p.chain && Math.random() < 0.6) setTimeout(() => add(pick(CHAIN_POPS)), 350);
   }, [add]);
 
   useEffect(() => {
-    if (!on) { setPops([]); setQuote(null); return; }
+    if (!on) { setPops([]); setQuote(null); setCrash(null); return; }
     add({ title: 'WOS WÜST?!', text: 'Ah, du schon wieda. I bin heit richtig bös. Gfrei di. 😈', ok: 'Oje' });
     setRage(true); setTimeout(() => setRage(false), 600);
 
@@ -63,40 +81,47 @@ export function MadMode() {
     let t: ReturnType<typeof setTimeout>;
     const loop = () => {
       t = setTimeout(() => {
-        if (!document.body.classList.contains('pink-busy') && !document.hidden) add(pick(RANDOM_POPS));
-        if (Math.random() < 0.3) { setRage(true); setTimeout(() => setRage(false), 600); }
+        if (!document.body.classList.contains('pink-busy') && !document.hidden) {
+          add(pick(RANDOM_POPS));
+          const r = Math.random();
+          if (r < 0.12) { document.body.classList.add('madflip'); setTimeout(() => document.body.classList.remove('madflip'), 2500); }
+          else if (r < 0.2) { document.body.classList.add('madwait'); setTimeout(() => document.body.classList.remove('madwait'), 1800); }
+          else if (r < 0.26) { setCrash(pick(ABSTURZ)); setTimeout(() => setCrash(null), 2600); }
+          else if (r < 0.34) { document.body.classList.add('madtilt'); setTimeout(() => document.body.classList.remove('madtilt'), 3000); }
+        }
+        if (Math.random() < 0.4) { setRage(true); setTimeout(() => setRage(false), 600); }
         loop();
-      }, 9000 + Math.random() * 9000);
+      }, 5000 + Math.random() * 6000);
     };
     loop();
 
     // manche Klicks verweigern (max. 1× hintereinander, damit ma trotzdem oabeitn kann)
-    let lastBlocked = false;
+    let blockedRow = 0;
     const onClick = (e: MouseEvent) => {
       const el = e.target as Element | null;
       if (!el?.closest || el.closest(SAFE)) return;
       const btn = el.closest('button, a, [role=button]');
       if (!btn) return;
-      if (!lastBlocked && Math.random() < 0.22) {
+      if (blockedRow < 2 && Math.random() < 0.35) {
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-        lastBlocked = true;
+        blockedRow++;
         add({ title: 'Verweigert', text: pick(BLOCKS), ok: 'Mah, bitte' }, { x: e.clientX - 140, y: e.clientY + 14 });
         return;
       }
-      lastBlocked = false;
+      blockedRow = 0;
     };
     // Knöpfe weichen manchmal aus
     const onEnter = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       const el = (e.target as Element | null)?.closest?.('.btn, .vgroup button');
-      if (!el || el.closest(SAFE) || Math.random() > 0.12) return;
+      if (!el || el.closest(SAFE) || Math.random() > 0.25) return;
       const b = el as HTMLElement;
       b.style.transition = 'transform .15s';
       const dx = (Math.random() < .5 ? -1 : 1) * (18 + Math.round(Math.random() * 20));
       b.style.transform = `translate(${dx}px, ${Math.round(Math.random() * 16 - 8)}px) rotate(${Math.round(Math.random() * 10 - 5)}deg)`;
       setTimeout(() => { b.style.transform = ''; }, 1200);
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPops(ps => ps.filter(p => p.kind === 'leave')); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setPops(ps => ps.filter(p => p.kind === 'leave')); setCrash(null); } };
     const onLeave = (e: Event) => {
       const target = (e as CustomEvent<Theme>).detail;
       add({ title: 'Du wüst mi verlossn?!', text: 'Nach allem, wos ma mitanaund erlebt hom? Na guat. Geh hoid. 😢', ok: 'Jo, i geh', no: 'Na, i bleib', kind: 'leave', target });
@@ -122,6 +147,7 @@ export function MadMode() {
     });
     return () => {
       clearTimeout(t); clearTimeout(qt); unsub();
+      document.body.classList.remove('madflip', 'madwait', 'madtilt');
       window.removeEventListener('click', onClick, true);
       window.removeEventListener('pointerover', onEnter);
       window.removeEventListener('keydown', onKey);
@@ -133,6 +159,7 @@ export function MadMode() {
   if (!on) return null;
   return <div className="madlayer">
     {pops.map(p => <MadWindow key={p.id} p={p} close={close} />)}
+    {crash && <div className="madcrash" onClick={() => setCrash(null)}><div><b>:(</b><p>{crash}</p><small>… SCHMÄH 😈 · tippen zum Weitermachen</small></div></div>}
     {quote && <div className={'madquote' + (quote.big ? ' big' : '')} key={quote.id}><div className="ptext">{quote.text}</div></div>}
   </div>;
 }
@@ -141,6 +168,7 @@ function MadWindow({ p, close }: { p: Pop; close: (p: Pop, yes: boolean) => void
   const [txt, setTxt] = useState(p.text);
   const [done, setDone] = useState(!p.progress);
   const [pct, setPct] = useState(0);
+  const [clicks, setClicks] = useState(0);
   useEffect(() => {
     if (!p.progress) return;
     let n = 0;
@@ -150,12 +178,21 @@ function MadWindow({ p, close }: { p: Pop; close: (p: Pop, yes: boolean) => void
   return <div className={'madpop' + (p.kind === 'leave' ? ' leave' : '')} style={{ left: p.x, top: p.y }} role="dialog" aria-label={p.title}>
     <div className="madtitle"><span>😡 {p.title}</span><button className="madx" onClick={() => close(p, false)} aria-label="Schließen">✕</button></div>
     <div className="madbody">
-      {txt}
+      {txt}{p.kind === 'math' && p.a && p.b ? <b style={{ display: 'block', fontSize: 22, marginTop: 6 }}>{p.a} × {p.b} = ?</b> : null}
       {p.progress && <div className="madbar"><i style={{ width: pct + '%' }} /></div>}
     </div>
-    <div className="madbtns">
-      {p.no && <button className="madb" onClick={() => close(p, false)}>{p.no}</button>}
-      <button className="madb madok" disabled={!done} onClick={() => close(p, true)}>{p.ok}</button>
+    <div className={'madbtns' + (p.swap ? ' swap' : '')}>
+      {p.kind === 'math' && p.a && p.b ? (() => {
+        const right = p.a * p.b;
+        const opts = [right, right + 1, right - 2, right + 10].sort(() => Math.random() - 0.5);
+        return <>{opts.map(o => <button key={o} className="madb" onClick={() => close({ ...p, flee: 0 }, o === right)}>{o}</button>)}</>;
+      })() : <>
+        {p.no && <button className="madb" onClick={() => close(p, false)}>{p.no}</button>}
+        <button className="madb madok" disabled={!done} onClick={() => {
+          if (p.kind === 'triple' && clicks < 2) { setClicks(clicks + 1); setTxt(clicks === 0 ? 'No zwoamoi!' : 'Oamoi no! Fost gschofft!'); return; }
+          close(p, true);
+        }}>{p.kind === 'triple' ? `${p.ok} (${clicks + 1}/3)` : p.ok}</button>
+      </>}
     </div>
   </div>;
 }

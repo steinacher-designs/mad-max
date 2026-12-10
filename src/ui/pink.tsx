@@ -87,7 +87,7 @@ export function PinkDeco() {
 }
 
 const THEMES: { t: Theme; icon: string; label: string }[] = [
-  { t: 'normal', icon: '◻️', label: 'Normal' },
+  { t: 'normal', icon: '', label: 'Normal' },
   { t: 'pink', icon: '👑', label: 'Prinzessin (pink)' },
   { t: 'at', icon: '🏔️', label: 'Österreich (Mundart)' },
   { t: 'mad', icon: '😈', label: 'Mad Max (bös)' },
@@ -105,10 +105,10 @@ export function PinkToggle() {
   }, [open]);
   return <div className="menu thememenu" style={{ marginLeft: 8 }}>
     <button className={'btn pinkbtn' + (cur !== 'normal' ? ' on' : '')} onClick={() => setOpen(!open)} title="Modus wählen (nur Optik und Sprache)">
-      <span style={{ fontSize: 14, lineHeight: 1 }}>{cur === 'normal' ? '🎨' : me.icon}</span><span className="lbl">{cur === 'normal' ? 'Modus' : cur === 'pink' ? 'Prinzessin' : cur === 'at' ? 'Österreich' : 'Mad Max'}</span>
+      {cur !== 'normal' && <span style={{ fontSize: 14, lineHeight: 1 }}>{me.icon}</span>}<span className="lbl">{cur === 'normal' ? 'Modus' : cur === 'pink' ? 'Prinzessin' : cur === 'at' ? 'Österreich' : 'Mad Max'}</span>
     </button>
     {open && <div className="dd" style={{ right: 0, left: 'auto', minWidth: 210 }}>
-      {THEMES.map(x => <button key={x.t} className={x.t === cur ? 'on' : ''} onClick={() => { if (cur === 'mad' && x.t !== 'mad') window.dispatchEvent(new CustomEvent('mad-leave', { detail: x.t })); else setTheme(x.t); setOpen(false); }}>{x.icon}&nbsp; {x.label}{x.t === cur ? '  ✓' : ''}</button>)}
+      {THEMES.map(x => <button key={x.t} className={x.t === cur ? 'on' : ''} onClick={() => { if (cur === 'mad' && x.t !== 'mad') window.dispatchEvent(new CustomEvent('mad-leave', { detail: x.t })); else setTheme(x.t); setOpen(false); }}>{x.icon ? <>{x.icon}&nbsp; </> : null}{x.label}{x.t === cur ? '  ✓' : ''}</button>)}
     </div>}
   </div>;
 }

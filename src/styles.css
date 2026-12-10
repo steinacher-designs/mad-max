@@ -397,3 +397,15 @@ body.madrage .topbar, body.madrage .nav { animation: madshake .5s linear; }
 @media (max-width: 700px) { .madpop { width: 280px; } .madquote .ptext { font-size: 16px; white-space: normal; text-align: center; } .madquote.big .ptext { font-size: 22px; } }
 body.mad .status { background: #1d1410; color: var(--ink2); border-top: 1px solid #6b4630; }
 .madbtns .madb { flex: 0 0 auto; width: auto; min-width: 80px; }
+
+/* Mad-Max: noch nerviger */
+.madbtns.swap { flex-direction: row-reverse; justify-content: flex-start; }
+.madpop { transition: left .25s cubic-bezier(.3, 1.6, .5, 1), top .25s cubic-bezier(.3, 1.6, .5, 1); }
+body.madflip .viewport canvas { transform: rotate(180deg); transition: transform .4s; }
+body.madtilt .main { transform: rotate(-1.5deg); transition: transform .3s; }
+body.madwait, body.madwait * { cursor: wait !important; }
+.madcrash { position: fixed; inset: 0; z-index: 10002; pointer-events: auto; background: #2a0a04; color: #ffb08a; display: flex; align-items: center; justify-content: center; font-family: var(--mono, monospace); animation: madin .15s ease both; }
+.madcrash div { max-width: 640px; padding: 30px; }
+.madcrash b { font-size: 90px; display: block; line-height: 1; margin-bottom: 20px; }
+.madcrash p { font-size: 24px; margin: 0 0 18px; }
+.madcrash small { opacity: .75; font-size: 14px; }

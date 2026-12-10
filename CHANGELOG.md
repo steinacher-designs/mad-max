@@ -2,6 +2,12 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.6.1] – 2026-12-10
+
+### Geändert
+- Mad-Max-Modus nerviger: Pop-ups alle 5–11 s (bis zu 6), Pop-ups hupfn beim Zuamochn davon, vertauschte Knöpfe, Rechen-Test („Bist du a Mensch?“), 3×-Bestätigung, Fake-Absturz, 3D-Ansicht steht kurz am Kopf, schiefe Oberfläche, Warte-Mauszeiger, bis zu 2 verweigerte Klicks hintereinander, Knöpfe weichen öfter aus
+- Modus-Knopf ohne Farbpaletten-Symbol
+
 ## [0.6.0] – 2026-12-10
 
 ### Neu
