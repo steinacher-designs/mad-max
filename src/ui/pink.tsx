@@ -4,17 +4,17 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { useStore } from '../store';
 
 // Darstellungs-Modus: normal | pink | at (Österreich) – nur Optik/Sprache der Oberfläche, nie Projektdaten
-export type Theme = 'normal' | 'pink' | 'at';
+export type Theme = 'normal' | 'pink' | 'at' | 'mad';
 const KEY = 'madmax.theme';
 const subs = new Set<() => void>();
 let theme: Theme = (() => {
   try {
     const t = localStorage.getItem(KEY);
-    if (t === 'pink' || t === 'at') return t;
+    if (t === 'pink' || t === 'at' || t === 'mad') return t;
     return localStorage.getItem('madmax.pink') === '1' ? 'pink' : 'normal';
   } catch { return 'normal'; }
 })();
-const apply = () => { document.body.classList.toggle('pink', theme === 'pink'); document.body.classList.toggle('at', theme === 'at'); };
+const apply = () => { document.body.classList.toggle('pink', theme === 'pink'); document.body.classList.toggle('at', theme === 'at'); document.body.classList.toggle('mad', theme === 'mad'); };
 if (typeof document !== 'undefined') apply();
 
 export function setTheme(t: Theme) {
@@ -90,6 +90,7 @@ const THEMES: { t: Theme; icon: string; label: string }[] = [
   { t: 'normal', icon: '◻️', label: 'Normal' },
   { t: 'pink', icon: '👑', label: 'Prinzessin (pink)' },
   { t: 'at', icon: '🏔️', label: 'Österreich (Mundart)' },
+  { t: 'mad', icon: '😈', label: 'Mad Max (bös)' },
 ];
 /** Modus-Auswahl: Normal / Prinzessin / Österreich (nur Optik und Sprache) */
 export function PinkToggle() {
@@ -104,10 +105,10 @@ export function PinkToggle() {
   }, [open]);
   return <div className="menu thememenu" style={{ marginLeft: 8 }}>
     <button className={'btn pinkbtn' + (cur !== 'normal' ? ' on' : '')} onClick={() => setOpen(!open)} title="Modus wählen (nur Optik und Sprache)">
-      <span style={{ fontSize: 14, lineHeight: 1 }}>{cur === 'normal' ? '🎨' : me.icon}</span><span className="lbl">{cur === 'normal' ? 'Modus' : cur === 'pink' ? 'Prinzessin' : 'Österreich'}</span>
+      <span style={{ fontSize: 14, lineHeight: 1 }}>{cur === 'normal' ? '🎨' : me.icon}</span><span className="lbl">{cur === 'normal' ? 'Modus' : cur === 'pink' ? 'Prinzessin' : cur === 'at' ? 'Österreich' : 'Mad Max'}</span>
     </button>
     {open && <div className="dd" style={{ right: 0, left: 'auto', minWidth: 210 }}>
-      {THEMES.map(x => <button key={x.t} className={x.t === cur ? 'on' : ''} onClick={() => { setTheme(x.t); setOpen(false); }}>{x.icon}&nbsp; {x.label}{x.t === cur ? '  ✓' : ''}</button>)}
+      {THEMES.map(x => <button key={x.t} className={x.t === cur ? 'on' : ''} onClick={() => { if (cur === 'mad' && x.t !== 'mad') window.dispatchEvent(new CustomEvent('mad-leave', { detail: x.t })); else setTheme(x.t); setOpen(false); }}>{x.icon}&nbsp; {x.label}{x.t === cur ? '  ✓' : ''}</button>)}
     </div>}
   </div>;
 }

@@ -353,3 +353,47 @@ body.at input[type=range]::-moz-range-thumb { width: 24px; height: 20px; border:
 @media (prefers-reduced-motion: reduce) { .atdeco .cloud { animation: none; } }
 @media (max-width: 700px) { .atquote .ptext { font-size: 17px; white-space: normal; text-align: center; } .atquote.big .ptext { font-size: 22px; } .atdeco .athello { font-size: 22px; } }
 body.at .thememenu .dd button.on, body.pink .thememenu .dd button.on { font-weight: 700; }
+
+/* ───────── Mad-Max-Modus (nur Optik + Schmäh) ───────── */
+body.mad { --bg: #1d1410; --panel: #2a1d16; --line: #4a3326; --line2: #6b4630; --ink: #f3dcc4; --ink2: #d9a77f; --ink3: #a7764f; --accent: #ff5a1f; --accent-soft: #3a2418; --err: #ff3b30;
+  background: radial-gradient(ellipse at 50% 120%, #7a2e0e 0%, #2a1610 55%, #120b08 100%); color: var(--ink); }
+body.mad .topbar { background: linear-gradient(180deg, #3a2418, #1d1410); border-bottom: 2px solid #ff5a1f; }
+body.mad .brand { color: #ff5a1f; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; text-shadow: 0 0 8px #ff5a1f88; }
+body.mad .brand small::after { content: ' · BÖSE EDITION'; color: #ff3b30; }
+body.mad .brand::after { content: ' 😈🔥'; font-size: 13px; }
+body.mad .btn, body.mad input, body.mad select, body.mad textarea, body.mad .sec, body.mad .card, body.mad .dd, body.mad .modal, body.mad table, body.mad .vgroup, body.mad .vgroup button { background-color: #2a1d16; color: var(--ink); border-color: #6b4630; }
+body.mad .btn:hover, body.mad .vgroup button:hover { border-color: #ff5a1f; box-shadow: 0 0 10px #ff5a1f66; }
+body.mad .btn.primary, body.mad .btn.on, body.mad .vgroup button.on { background: linear-gradient(180deg, #ff6a2b, #c2360c); color: #fff; border-color: #ff5a1f; }
+body.mad .nav button { color: var(--ink2); }
+body.mad .nav button.active { color: #ff5a1f; border-bottom-color: #ff5a1f; }
+body.mad .menu .dd button:hover { background: #3a2418; }
+body.mad h1, body.mad h2 { color: #ff5a1f; text-transform: uppercase; letter-spacing: .04em; }
+body.mad h1::after, body.mad h2::after { content: ' 💢'; }
+body.mad .toast { background: #c2360c; box-shadow: 0 0 0 2px #ff5a1f; }
+body.mad .toast::before { content: 'GRRR: '; font-weight: 800; }
+body.mad .main, body.mad .view, body.mad .pbody, body.mad .side, body.mad .panel, body.mad .inspector, body.mad .sidebar { background-color: #221812; }
+body.mad .planbox { background: #f3e6d6; }
+body.mad .viewport::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at center, transparent 55%, #000a 100%); }
+body.madrage .topbar, body.madrage .nav { animation: madshake .5s linear; }
+.madlayer { position: fixed; inset: 0; pointer-events: none; z-index: 10001; }
+.madpop { position: absolute; width: 320px; pointer-events: auto; background: #2a1d16; color: #f3dcc4; border: 2px solid #ff5a1f; box-shadow: 0 0 0 3px #000, 0 14px 40px #000c, 0 0 24px #ff5a1f55; font-size: 14px; animation: madin .35s cubic-bezier(.2, 1.6, .4, 1) both, madwobble 3s ease-in-out .4s infinite; }
+.madpop.leave { border-color: #ff3b30; width: 340px; }
+.madtitle { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: linear-gradient(90deg, #c2360c, #ff5a1f); color: #fff; font-weight: 800; padding: 6px 8px 6px 10px; text-transform: uppercase; letter-spacing: .03em; font-size: 13px; }
+.madx { border: 0; background: #0003; color: #fff; width: 24px; height: 22px; cursor: pointer; font-weight: 800; }
+.madbody { padding: 14px 14px 8px; line-height: 1.45; }
+.madbar { height: 10px; background: #120b08; border: 1px solid #6b4630; margin-top: 10px; } .madbar i { display: block; height: 100%; background: repeating-linear-gradient(45deg, #ff3b30 0 8px, #ff5a1f 8px 16px); transition: width .09s linear; }
+.madbtns { display: flex; justify-content: flex-end; gap: 8px; padding: 6px 12px 12px; }
+.madb { border: 1px solid #6b4630; background: #3a2418; color: #f3dcc4; padding: 6px 14px; cursor: pointer; font-weight: 700; }
+.madb.madok { background: #ff5a1f; border-color: #ff5a1f; color: #1d1410; }
+.madb:disabled { opacity: .4; cursor: wait; }
+.madquote { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%); pointer-events: none; animation: pqin 2.6s ease forwards; }
+.madquote .ptext { font-size: 22px; font-weight: 900; color: #fff; background: #c2360c; padding: 10px 24px; box-shadow: 0 0 0 3px #000, 0 0 22px #ff5a1f88; white-space: nowrap; max-width: 92vw; text-transform: uppercase; }
+.madquote.big { top: 34%; bottom: auto; animation-duration: 3.6s; }
+.madquote.big .ptext { font-size: 32px; padding: 16px 34px; background: linear-gradient(180deg, #ff3b30, #8a1a06); }
+@keyframes madin { from { opacity: 0; transform: scale(.4) rotate(-8deg); } to { opacity: 1; transform: none; } }
+@keyframes madwobble { 0%, 100% { transform: rotate(0); } 92% { transform: rotate(0); } 94% { transform: rotate(-2deg) translateX(-3px); } 96% { transform: rotate(2deg) translateX(3px); } 98% { transform: rotate(-1deg); } }
+@keyframes madshake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .madpop { animation: none; } body.madrage .topbar, body.madrage .nav { animation: none; } }
+@media (max-width: 700px) { .madpop { width: 280px; } .madquote .ptext { font-size: 16px; white-space: normal; text-align: center; } .madquote.big .ptext { font-size: 22px; } }
+body.mad .status { background: #1d1410; color: var(--ink2); border-top: 1px solid #6b4630; }
+.madbtns .madb { flex: 0 0 auto; width: auto; min-width: 80px; }

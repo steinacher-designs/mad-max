@@ -13,7 +13,7 @@ const selCol = () => (document.body.classList.contains('pink') ? '#ffd0ea' : '#f
 function ClearColor() {
   const theme = useTheme();
   const gl = useThree(st => st.gl);
-  useEffect(() => { gl.setClearColor(theme === 'pink' ? '#ffe3f1' : theme === 'at' ? '#e6f0f9' : '#f7f6f3'); }, [theme, gl]);
+  useEffect(() => { gl.setClearColor(theme === 'pink' ? '#ffe3f1' : theme === 'at' ? '#e6f0f9' : theme === 'mad' ? '#3a2418' : '#f7f6f3'); }, [theme, gl]);
   return null;
 }
 
@@ -403,7 +403,7 @@ export function Viewer3D() {
       <directionalLight position={[2000, -3000, 4000]} intensity={1.1} castShadow shadow-mapSize={[2048, 2048]} />
       <directionalLight position={[-3000, 2000, 1500]} intensity={0.35} />
       <SceneContent />
-      {bounds && <gridHelper key={theme} args={[r * 4, 40, pink ? '#f4a3cf' : theme === 'at' ? '#8fbf7f' : '#d6d3cc', pink ? '#fbd0e6' : theme === 'at' ? '#cfe5c4' : '#e7e5df']} rotation={[Math.PI / 2, 0, 0]} position={[(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2, bounds.min[2] - 0.5]} />}
+      {bounds && <gridHelper key={theme} args={[r * 4, 40, pink ? '#f4a3cf' : theme === 'at' ? '#8fbf7f' : theme === 'mad' ? '#ff5a1f' : '#d6d3cc', pink ? '#fbd0e6' : theme === 'at' ? '#cfe5c4' : theme === 'mad' ? '#6b3a20' : '#e7e5df']} rotation={[Math.PI / 2, 0, 0]} position={[(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2, bounds.min[2] - 0.5]} />}
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} />
       <CameraRig bounds={bounds} />
       <GizmoHelper alignment="bottom-right" margin={[64, 64]}><GizmoViewport axisColors={['#c2410c', '#15803d', '#1d4ed8']} labelColor="#fff" /></GizmoHelper>

@@ -2,6 +2,12 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.6.0] – 2026-12-10
+
+### Neu
+- Mad-Max-Modus 😈: Das Programm ist bös auf dich – dunkle Wüsten-Optik, grantige Pop-ups in Mundart, verweigert manchmal einen Klick („Na, des moch i jetzt ned.“), Knöpfe weichen aus, Wackeln, Fake-„Lösche dein Projekt …“ (Schmäh), grantige Sprüche bei Aktionen, Abschieds-Drama beim Umschalten
+- Sicherheit: Der Modus ändert, löscht oder speichert nie Projektdaten; Eingabefelder, 3D-Fenster und Modus-Auswahl werden nie blockiert, höchstens 1 Klick hintereinander wird verweigert, Esc schließt alle Pop-ups
+
 ## [0.5.0] – 2026-12-10
 
 ### Neu
