@@ -56,7 +56,7 @@ export function PinkDeco() {
     window.addEventListener('pointermove', move, { passive: true });
     return () => { clearTimeout(t); window.removeEventListener('pointermove', move); window.removeEventListener('pointerdown', down); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); up(); };
   }, [on]);
-  const stars = useMemo(() => Array.from({ length: 26 }, (_, i) => ({
+  const stars = useMemo(() => Array.from({ length: 40 }, (_, i) => ({
     left: (i * 53 + 11) % 100, top: (i * 29 + 5) % 100, delay: -((i * 0.37) % 2.6), size: 8 + ((i * 11) % 18),
   })), []);
   const items = useMemo(() => Array.from({ length: 18 }, (_, i) => ({
@@ -68,7 +68,7 @@ export function PinkDeco() {
   })), []);
   if (!on) return null;
   return <div className="pinkdeco" aria-hidden ref={box}>
-    <div className="glitter" /><div className="glitter g2" /><div className="glitter g3" />
+    <div className="glitter" /><div className="glitter g2" /><div className="glitter g3" /><div className="glitter g4" /><div className="glitter g5" />
     {stars.map((st, i) => <b key={'s' + i} className="star" style={{ left: st.left + '%', top: st.top + '%', width: st.size, height: st.size, animationDelay: st.delay + 's' }} />)}
     <div className="castle">🏰</div>
     {hello && <div className="hello">👑 Willkommen, Prinzessin! ✨</div>}

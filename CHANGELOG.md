@@ -2,6 +2,12 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.4.8] – 2026-12-10
+
+### Geändert
+- Pink-Modus: noch mehr Glitzer (5 Funkelebenen, 40 Sterne, glitzernde Kopfleiste, Knöpfe, Meldungen und Überschriften)
+- Schnörkel-Linien, Perlen-Punktlinien und gestrichelter Rand entfernt
+
 ## [0.4.7] – 2026-12-10
 
 ### Geändert
