@@ -2,6 +2,11 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.4.4] – 2026-12-10
+
+### Geändert
+- Pink-Modus noch glitzriger und prinzessiger: funkelnde Sterne, Glitzerspur hinter Maus/Finger, Schimmer, Krönchen auf dem Logo, verschnörkelte Schrift, Schloss, Perlenrand, glänzende Knöpfe und „Willkommen, Prinzessin!“
+
 ## [0.4.3] – 2026-12-10
 
 ### Neu
