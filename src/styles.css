@@ -288,3 +288,25 @@ body.pink .nav button.active::after { content: ' ✨'; }
 body.pink .pill, body.pink .hint { text-shadow: 0 0 4px #fff; }
 body.pink .pinkbtn.on { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ffb8dc; }
 .pinkdeco .castle { font-size: 76px; opacity: .28; }
+
+/* noch prinzessiger */
+body.pink, body.pink * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M10 10 L29 29' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M10 10 L29 29' stroke='%23ec1c8c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 1 L10 6.5 L15.5 7 L11 10.5 L12.5 16 L8 12.8 L3.5 16 L5 10.5 L0.5 7 L6 6.5 Z' fill='%23ffd76a' stroke='%23e8158a' stroke-width='1.2'/%3E%3Ccircle cx='7' cy='8' r='1.2' fill='%23fff'/%3E%3C/svg%3E") 6 6, auto; }
+body.pink button, body.pink a, body.pink select, body.pink [role=button], body.pink label { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpath d='M10 10 L29 29' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M10 10 L29 29' stroke='%23ec1c8c' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 1 L10 6.5 L15.5 7 L11 10.5 L12.5 16 L8 12.8 L3.5 16 L5 10.5 L0.5 7 L6 6.5 Z' fill='%23ffd76a' stroke='%23e8158a' stroke-width='1.2'/%3E%3Ccircle cx='7' cy='8' r='1.2' fill='%23fff'/%3E%3C/svg%3E") 6 6, pointer; }
+body.pink input:not([type=range]), body.pink textarea { cursor: text; }
+body.pink .main, body.pink .view, body.pink .pbody { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23ff8fcf' opacity='.16'%3E%3Cpath d='M30 38c-4-8-16-6-16 3 0 7 9 12 16 18 7-6 16-11 16-18 0-9-12-11-16-3z'/%3E%3Cpath d='M90 98c-3-6-12-4.5-12 2 0 5 7 9 12 13 5-4 12-8 12-13 0-6.5-9-8-12-2z'/%3E%3C/g%3E%3Cg fill='%23c06cff' opacity='.12'%3E%3Cpath d='M88 22l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z'/%3E%3Cpath d='M24 88l2 5 5 .7-3.6 3.5.9 5-4.3-2.3-4.3 2.3.9-5L18 93.7l5-.7z'/%3E%3C/g%3E%3C/svg%3E"); background-size: 120px 120px; }
+body.pink .nav button:nth-child(1)::before { content: '🏰 '; } body.pink .nav button:nth-child(2)::before { content: '🔮 '; }
+body.pink .nav button:nth-child(3)::before { content: '🪄 '; } body.pink .nav button:nth-child(4)::before { content: '📜 '; }
+body.pink .nav button:nth-child(5)::before { content: '✂️ '; } body.pink .nav button:nth-child(6)::before { content: '💎 '; }
+body.pink .nav button:nth-child(7)::before { content: '👑 '; }
+body.pink .nav button.active::before { position: static; transform: none; display: inline; font-size: inherit; }
+body.pink .nav button.active { background: linear-gradient(180deg, transparent, #ffd6ec); border-radius: 14px 14px 0 0; }
+body.pink .nav button.active::after { content: ''; }
+body.pink .toast { background: linear-gradient(135deg, #ff4fae, #c06cff); border-radius: 999px; padding: 10px 22px; box-shadow: 0 0 0 3px #fff, 0 0 0 6px #ffb8dc; font-weight: 700; }
+body.pink .toast::before { content: '👑 '; } body.pink .toast::after { content: ' ✨'; }
+body.pink .toast.warn { background: linear-gradient(135deg, #ff9f6b, #ff5cb8); }
+body.pink .dd { border-radius: 16px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #ffb8dc, 0 12px 30px #ff7ac344; overflow: hidden; }
+body.pink .ok, body.pink .pill.ok { color: #c2187a; }
+body.pink .viewport::before, body.pink .viewport::after { content: ''; position: absolute; width: 90px; height: 90px; pointer-events: none; z-index: 2; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='none' stroke='%23ec1c8c' stroke-width='2' stroke-linecap='round' opacity='.55'%3E%3Cpath d='M4 86 C4 40 40 4 86 4'/%3E%3Cpath d='M14 86 C16 50 50 16 86 14'/%3E%3Cpath d='M4 60 C14 58 20 50 18 40 C16 30 6 30 8 38'/%3E%3Cpath d='M60 4 C58 14 50 20 40 18 C30 16 30 6 38 8'/%3E%3C/g%3E%3Cg fill='%23ff8fcf' opacity='.7'%3E%3Ccircle cx='24' cy='24' r='3'/%3E%3Ccircle cx='35' cy='14' r='2'/%3E%3Ccircle cx='14' cy='35' r='2'/%3E%3C/g%3E%3Cpath d='M24 18 l1.6 4 4 .4-3 2.7.9 4-3.5-2-3.5 2 .9-4-3-2.7 4-.4z' fill='%23ffd76a'/%3E%3C/svg%3E") center / contain no-repeat; }
+body.pink .viewport::before { left: 6px; bottom: 6px; transform: rotate(0deg); }
+body.pink .viewport::after { right: 6px; top: 50px; transform: rotate(180deg); }
+body.pink .brand img { filter: none; border-radius: 6px; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #ffb8dc; }

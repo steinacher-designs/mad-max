@@ -21,7 +21,7 @@ import { camZip, cutPlanPdf } from './io/exports';
 
 const VIEWS: View[] = ['Projekt', '3D-Modell', 'Konstruktion', 'Werkpläne', 'Zuschnitt', 'CNC', 'Montage'];
 export const isDesktop = () => !!(window as any).madmaxDesktop;
-export const APP_VERSION = '0.4.6';
+export const APP_VERSION = '0.4.7';
 
 export default function App() {
   const s = useStore();

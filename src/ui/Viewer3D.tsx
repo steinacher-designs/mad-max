@@ -8,6 +8,8 @@ import { partAABB, unionAABB, localToWorld, worldToLocal, faceNormal } from '../
 import { explodeOffsets } from './explode';
 import { usePink } from './pink';
 
+const selCol = () => (document.body.classList.contains('pink') ? '#ffd0ea' : '#f5c451');
+
 function ClearColor() {
   const pink = usePink();
   const gl = useThree(st => st.gl);
@@ -208,13 +210,13 @@ function PartMesh({ part, offset, selected, colliding, color, texture }: { part:
         {mode === 'draht'
           ? <meshBasicMaterial color={selected ? '#111' : '#777'} wireframe clippingPlanes={clip} />
           : <meshStandardMaterial
-            color={selected ? '#f5c451' : isMeshOnly ? '#bdbdbd' : mode === 'material' ? '#ffffff' : color}
+            color={selected ? selCol() : isMeshOnly ? '#bdbdbd' : mode === 'material' ? '#ffffff' : color}
             map={mode === 'material' && !selected && !isMeshOnly && !part.freeformMeshId && texture ? (customGeo ? texture : scaledTexture(texture, part.length, part.width, part.grain === 'width')) : undefined}
             attach={part.outline && edgeColor ? 'material-0' : undefined}
             roughness={0.75} metalness={0}
             transparent={opacity < 1 || isMeshOnly} opacity={isMeshOnly ? Math.min(opacity, 0.6) : opacity}
             clippingPlanes={clip} side={THREE.DoubleSide} polygonOffset polygonOffsetFactor={1} polygonOffsetUnits={1} />}
-        {part.outline && edgeColor && mode !== 'draht' && <meshStandardMaterial attach="material-1" color={selected ? '#f5c451' : edgeColor} roughness={0.7} clippingPlanes={clip} />}
+        {part.outline && edgeColor && mode !== 'draht' && <meshStandardMaterial attach="material-1" color={selected ? selCol() : edgeColor} roughness={0.7} clippingPlanes={clip} />}
         {(mode === 'kanten' || mode === 'material' || selected || colliding) && mode !== 'draht' && <Edges threshold={15} color={colliding ? '#dc2626' : selected ? '#000' : '#2a2a2a'} lineWidth={colliding ? 2.5 : selected ? 1.6 : 1} />}
       </mesh>
       {mode !== 'draht' && !customGeo && <EdgeStrips part={part} />}
@@ -270,7 +272,7 @@ function MeshOnlyParts() {
   }).filter(Boolean) as { p: Part; g: THREE.BufferGeometry }[], [original, parts.map(p => p.id).join()]);
   return <>{geos.map(({ p, g }) => (
     <mesh key={p.id} geometry={g} onClick={(e) => { e.stopPropagation(); select([p.id], e.shiftKey); }}>
-      <meshStandardMaterial color={sel.includes(p.id) ? '#f5c451' : (original?.meshes.find(m => m.id === p.sourceMeshId)?.color ?? '#a3a3a3')} side={THREE.DoubleSide} />
+      <meshStandardMaterial color={sel.includes(p.id) ? selCol() : (original?.meshes.find(m => m.id === p.sourceMeshId)?.color ?? '#a3a3a3')} side={THREE.DoubleSide} />
       <Edges threshold={20} color="#333" />
     </mesh>))}</>;
 }
@@ -373,6 +375,7 @@ function SceneContent() {
 }
 
 export function Viewer3D() {
+  const pink = usePink();
   const prj = useStore(s => s.project);
   const camMode = useStore(s => s.camMode);
   const select = useStore(s => s.select);
@@ -399,7 +402,7 @@ export function Viewer3D() {
       <directionalLight position={[2000, -3000, 4000]} intensity={1.1} castShadow shadow-mapSize={[2048, 2048]} />
       <directionalLight position={[-3000, 2000, 1500]} intensity={0.35} />
       <SceneContent />
-      {bounds && <gridHelper args={[r * 4, 40, '#d6d3cc', '#e7e5df']} rotation={[Math.PI / 2, 0, 0]} position={[(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2, bounds.min[2] - 0.5]} />}
+      {bounds && <gridHelper key={pink ? 'gp' : 'gn'} args={[r * 4, 40, pink ? '#f4a3cf' : '#d6d3cc', pink ? '#fbd0e6' : '#e7e5df']} rotation={[Math.PI / 2, 0, 0]} position={[(bounds.min[0] + bounds.max[0]) / 2, (bounds.min[1] + bounds.max[1]) / 2, bounds.min[2] - 0.5]} />}
       <OrbitControls makeDefault enableDamping dampingFactor={0.12} />
       <CameraRig bounds={bounds} />
       <GizmoHelper alignment="bottom-right" margin={[64, 64]}><GizmoViewport axisColors={['#c2410c', '#15803d', '#1d4ed8']} labelColor="#fff" /></GizmoHelper>

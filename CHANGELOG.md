@@ -2,6 +2,11 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.4.7] – 2026-12-10
+
+### Geändert
+- Pink-Modus noch prinzessiger: Zauberstab-Mauszeiger, Herzchen-und-Sterne-Muster, Schnörkel-Ecken im 3D-Fenster, Symbole an den Bereichen (🏰 🔮 🪄 📜 ✂️ 💎 👑), königliche Meldungen, rosa Raster und rosa Auswahl im 3D
+
 ## [0.4.6] – 2026-12-10
 
 ### Geändert
