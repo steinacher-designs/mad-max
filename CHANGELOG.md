@@ -2,6 +2,15 @@
 
 Alle relevanten Änderungen an **madmax**. Format angelehnt an „Keep a Changelog“, Versionierung nach SemVer.
 
+## [0.4.5] – 2026-12-10
+
+### Neu
+- Pink-Modus: Schieberegler als Mascherl 🎀 auf rosa Band
+- Pink-Modus: motivierende Prinzessinnen-Sprüche bei Aktionen; bei großen Aktionen (Export, Optimierung, Speichern, Import, Verbindungen …) groß mit Krönchen-Regen
+
+### Behoben
+- Pink-Modus ruckelte: keine Filter/Blend-Effekte mehr, nur noch GPU-freundliche Animationen, weniger Deko-Elemente
+
 ## [0.4.4] – 2026-12-10
 
 ### Geändert

@@ -1,4 +1,4 @@
-import { PinkDeco, PinkToggle } from './ui/pink';
+import { PinkDeco, PinkToggle, PrincessQuotes } from './ui/pink';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore, clearAutosave, type View } from './store';
 import { Sidebar } from './ui/Sidebar';
@@ -21,7 +21,7 @@ import { camZip, cutPlanPdf } from './io/exports';
 
 const VIEWS: View[] = ['Projekt', '3D-Modell', 'Konstruktion', 'Werkpläne', 'Zuschnitt', 'CNC', 'Montage'];
 export const isDesktop = () => !!(window as any).madmaxDesktop;
-export const APP_VERSION = '0.4.4';
+export const APP_VERSION = '0.4.5';
 
 export default function App() {
   const s = useStore();
@@ -92,6 +92,7 @@ export default function App() {
   const view = s.view;
   return <div className={'app' + (s.workshop ? ' workshop' : '')} onClick={() => menu && setMenu('')}>
     <PinkDeco />
+    <PrincessQuotes />
     <div className="topbar">
       <div className="brand"><img src="./icons/mark-v2.png" alt="" width={24} height={24} style={{ display: 'block' }} />madmax <small>v{APP_VERSION}</small></div>
       <input className="prjname" value={prj.name} disabled={s.workshop || prj.locked} onChange={e => useStore.setState({ project: { ...prj, name: e.target.value }, dirty: true })} />
